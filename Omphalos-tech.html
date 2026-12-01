@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Omphalos · 企业 Skill 中转中心技术方案</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@picocss/pico@2.1.1/css/pico.min.css">
+  <style>
+    :root{--pico-font-family:Inter,ui-sans-serif,system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;--pico-primary:#315efb;--pico-primary-hover:#2347d1;--pico-border-radius:12px;--ink:#202124;--muted:#69717d;--line:#e3e7ed;--soft:#f6f8fb;--blue-soft:#eef2ff;--green:#16855a;--green-soft:#eaf8f1;--amber:#996000;--amber-soft:#fff5df}
+    html{font-size:15px}body{background:#f7f8fa;color:var(--ink);font-size:15px;line-height:1.6}main{width:100%;max-width:none;padding:24px 2.5vw 56px}header.doc-head{padding:0 0 22px;border-bottom:1px solid var(--line);margin-bottom:24px}header.doc-head h1{font-size:2.25rem;line-height:1.15;letter-spacing:-.035em;margin:8px 0 10px}header.doc-head p{max-width:1180px;color:var(--muted);margin:0;font-size:.98rem}.eyebrow{display:inline-flex;align-items:center;gap:8px;color:var(--pico-primary);font-size:.72rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase}.eyebrow::before{content:"";width:20px;height:2px;background:currentColor}.section{padding:22px 0;border-bottom:1px solid var(--line)}.section:last-child{border-bottom:0}.section h2{font-size:1.42rem;line-height:1.25;letter-spacing:-.02em;margin:0 0 7px}.section>p{color:var(--muted);max-width:1180px;font-size:.95rem}.diagram{overflow:auto;background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px;margin:14px 0}.diagram svg{display:block;min-width:820px;width:100%;height:auto}.svg-title{font-weight:700;font-size:16px;fill:#202124}.svg-text{font-size:13px;fill:#414852}.svg-small{font-size:12px;fill:#69717d}.svg-box{fill:#fff;stroke:#cfd6df;stroke-width:1.5}.svg-blue{fill:#eef2ff;stroke:#315efb;stroke-width:1.5}.svg-green{fill:#eaf8f1;stroke:#16855a;stroke-width:1.5}.svg-amber{fill:#fff5df;stroke:#996000;stroke-width:1.5}.arrow{fill:none;stroke:#59616d;stroke-width:1.6;marker-end:url(#arrow)}.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:14px 0}.panel{background:#fff;border:1px solid var(--line);border-radius:10px;padding:14px}.panel h3{font-size:.98rem;margin:0 0 5px}.panel p{margin:0;color:var(--muted);font-size:.88rem}.table-wrap{overflow:auto;background:#fff;border:1px solid var(--line);border-radius:10px;margin:14px 0}.table-wrap table{margin:0;min-width:720px;font-size:.88rem}.table-wrap th{background:var(--soft)}.table-wrap th,.table-wrap td{padding:8px 10px}.note{border-left:3px solid var(--pico-primary);background:var(--blue-soft);padding:10px 12px;border-radius:0 8px 8px 0;margin:14px 0;font-size:.9rem}.warning{border-left-color:var(--amber);background:var(--amber-soft)}.success{border-left-color:var(--green);background:var(--green-soft)}pre{background:#171b22;color:#e8edf5;border-radius:10px;padding:14px;overflow:auto;margin:14px 0;font-size:.82rem}code{font-size:.86em}.flow{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}.flow .step{flex:1;min-width:140px;background:#fff;border:1px solid var(--line);border-radius:10px;padding:11px}.flow .step strong{display:block;margin-bottom:3px;font-size:.9rem}.flow .step span{display:block;color:var(--muted);font-size:.82rem}.status{display:inline-block;padding:2px 8px;border-radius:999px;font-size:.72rem;font-weight:700}.status.green{color:#126b49;background:var(--green-soft)}.status.amber{color:#7e5000;background:var(--amber-soft)}.status.blue{color:#2445bd;background:var(--blue-soft)}footer{padding-top:18px;color:var(--muted);font-size:.78rem}@media(max-width:760px){main{padding:20px 14px 48px}.grid{grid-template-columns:1fr}.section{padding:18px 0}header.doc-head h1{font-size:1.9rem}}
+    @keyframes section-in{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}@keyframes signal-flow{to{stroke-dashoffset:-42}}@keyframes breathe{0%,100%{opacity:.72}50%{opacity:1}}@keyframes dot-pulse{0%,100%{transform:scale(.8);opacity:.45}50%{transform:scale(1.1);opacity:1}}
+    .section{animation:section-in .62s cubic-bezier(.22,.8,.2,1) both}.section:nth-of-type(2){animation-delay:.06s}.section:nth-of-type(3){animation-delay:.12s}.section:nth-of-type(4){animation-delay:.18s}.section:nth-of-type(5){animation-delay:.24s}.section:nth-of-type(6){animation-delay:.3s}.section:nth-of-type(7){animation-delay:.36s}.section:nth-of-type(8){animation-delay:.42s}.section:nth-of-type(9){animation-delay:.48s}.section:nth-of-type(10){animation-delay:.54s}
+    header.doc-head{position:relative}header.doc-head::after{content:"";display:block;width:56px;height:3px;margin-top:18px;border-radius:99px;background:linear-gradient(90deg,#315efb,#68d3ad);animation:breathe 2.8s ease-in-out infinite}.diagram{transition:transform .35s ease,box-shadow .35s ease}.diagram:hover{transform:translateY(-2px);box-shadow:0 16px 38px rgba(35,55,90,.08)}.panel,.flow .step{transition:transform .25s ease,border-color .25s ease,box-shadow .25s ease}.panel:hover,.flow .step:hover{transform:translateY(-3px);border-color:#b9c8e8;box-shadow:0 10px 22px rgba(35,55,90,.08)}.architecture-canvas{background:radial-gradient(circle at 50% 0%,#1c2d4b 0%,#111a2b 56%,#0b1120 100%);border-color:#243653;box-shadow:inset 0 1px rgba(255,255,255,.05)}.architecture-canvas .svg-title{fill:#f8fafc}.architecture-canvas .svg-text,.architecture-canvas .svg-small{fill:#c8d2e2}.architecture{max-width:1400px;margin:0 auto;filter:drop-shadow(0 18px 24px rgba(2,8,23,.24))}.signal{stroke-dasharray:9 11;animation:signal-flow 2.4s linear infinite}.pulse{animation:breathe 3.2s ease-in-out infinite}.signal-dot{transform-box:fill-box;transform-origin:center;animation:dot-pulse 2.4s ease-in-out infinite}.live-dot{display:inline-block;width:7px;height:7px;border-radius:50%;margin-left:4px;vertical-align:middle;background:#38c994;animation:dot-pulse 2s ease-in-out infinite}
+    @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important;transition-duration:.01ms!important}}
+    .architecture-canvas{background:#f8fafc;border-color:#dfe6ef;box-shadow:0 12px 30px rgba(49,76,116,.08)}.architecture-canvas .svg-title{fill:#202124!important}.architecture-canvas .svg-text,.architecture-canvas .svg-small{fill:#59616d!important}.architecture-canvas .arrow{stroke:#7c8ba1}.architecture-canvas .signal{stroke:#315efb;stroke-width:2.2}.architecture-canvas .signal-dot{fill:#315efb;filter:drop-shadow(0 0 4px rgba(49,94,251,.45))}.architecture-canvas .layer-label{font-size:11px;font-weight:700;letter-spacing:.12em;fill:#315efb}.architecture-canvas .layer-label.green{fill:#16855a}.architecture-canvas .layer-label.amber{fill:#996000}.architecture-canvas .layer-surface{stroke-width:2.4}.architecture-canvas .layer-accent{opacity:.96}.architecture-canvas .layer-accent.amber{fill:#996000}.architecture-canvas .layer-accent.blue{fill:#315efb}.architecture-canvas .layer-accent.green{fill:#16855a}.architecture-canvas .layer-badge{stroke:none}.architecture-canvas .layer-badge.amber{fill:#996000}.architecture-canvas .layer-badge.blue{fill:#315efb}.architecture-canvas .layer-badge.green{fill:#16855a}.architecture-canvas .layer-badge-text{fill:#fff;font-size:10px;font-weight:800;letter-spacing:.12em}.architecture-canvas .layer-title{font-size:17px;font-weight:800;letter-spacing:.01em}.architecture-canvas .architecture-relation{fill:#fff;stroke:#d3dce8;stroke-width:1.2}.architecture-canvas .architecture-relation.blue{fill:#eef2ff;stroke:#9db2ff}.architecture-canvas .architecture-relation.green{fill:#eaf8f1;stroke:#82c8aa}.architecture-canvas .architecture-relation-text{fill:#59616d;font-size:11px;font-weight:800;letter-spacing:.06em}.architecture-canvas .architecture-relation-text.blue{fill:#315efb}.architecture-canvas .architecture-relation-text.green{fill:#16855a}.architecture-canvas .architecture-old{display:none}
+  </style>
+</head>
+<body>
+<main>
+  <header class="doc-head">
+    <span class="eyebrow">技术方案 · 当前版本 <span class="live-dot" aria-hidden="true"></span></span>
+    <h1>Omphalos 企业 Skill 中转中心</h1>
+    <p>把企业经验做成可创建、可上传、可审批、可下载与可通过 MCP 读取的 Skill 文档包。本文中旧的 beta / stable 生命周期与 CLI 章节已由 2026-11-25 产品口径更新覆盖。</p>
+  </header>
+
+  <section class="section">
+    <h2>一、系统定位</h2>
+    <p>系统首先部署在企业 Mac Mini 上，提供 Skill 网站与管理台两部分。平台保存版本化 Skill 包，Codex、Claude Code 等负责实际工作能力。</p>
+    <div class="grid">
+      <div class="panel"><h3>Skill 网站</h3><p>浏览、搜索企业与网上 Skill，按可选标签筛选，复制 key，查看详情并选择历史版本下载。</p></div>
+      <div class="panel"><h3>管理台</h3><p>管理员创建或导入 Skill，自动生成版本，上传文件包并审批；管理员账号与 MCP/API Token 保存在本机 SQLite。</p></div>
+      <div class="panel"><h3>下载与 MCP</h3><p>提供完整 ZIP 下载与 Streamable HTTP MCP 两种获取方式。MCP 使用管理员创建的 Bearer Token，按需读取最新审批版本。</p></div>
+    </div>
+    <p>首版不做 CLI、MCP Hub、New API、SQL 管理后台、多节点与完整 RBAC。MCP Server 作为单体控制服务的只读接口提供。</p>
+  </section>
+
+  <section class="section">
+    <h2>二、总体架构</h2>
+    <p>架构按“用户层 → Omphalos 控制层 → Mac Mini 节点层”组织。控制层是唯一事实来源，节点层负责本地存储和受控执行。</p>
+    <div class="diagram architecture-canvas">
+      <svg class="architecture" viewBox="0 0 1180 760" role="img" aria-label="Skill 网站与管理台、Skill 控制层、Mac Mini 存储与试跑节点">
+        <rect class="svg-amber layer-surface" x="70" y="24" width="1040" height="156" rx="22"/><rect class="layer-accent amber" x="70" y="44" width="8" height="116" rx="4"/><rect class="layer-badge amber" x="944" y="42" width="138" height="26" rx="13"/><text class="layer-badge-text" x="1013" y="59" text-anchor="middle">USER LAYER</text><text class="svg-title layer-title" x="102" y="58">01 · 用户层</text><text class="svg-small" x="102" y="82">浏览下载、创建上传、发布版本</text>
+        <rect class="svg-box" x="112" y="108" width="240" height="52" rx="11"/><text class="svg-title" x="140" y="140">Skill 网站</text><text class="svg-small" x="140" y="155">浏览 / 复制名称 / 下载</text>
+        <rect class="svg-box" x="470" y="108" width="240" height="52" rx="11"/><text class="svg-title" x="498" y="140">管理台</text><text class="svg-small" x="498" y="155">创建 / 上传 / 发布</text>
+        <rect class="svg-box" x="828" y="108" width="240" height="52" rx="11"/><text class="svg-title" x="856" y="140">MCP 接入</text><text class="svg-small" x="856" y="155">Token 鉴权 / 实时读 Skill</text>
+        <rect class="architecture-relation" x="464" y="190" width="252" height="24" rx="12"/><text class="architecture-relation-text" x="590" y="206" text-anchor="middle">入口层：网站、管理台、MCP</text>
+        <rect class="svg-blue layer-surface" x="70" y="226" width="1040" height="300" rx="22"/><rect class="layer-accent blue" x="70" y="246" width="8" height="260" rx="4"/><rect class="layer-badge blue" x="918" y="244" width="164" height="26" rx="13"/><text class="layer-badge-text" x="1000" y="261" text-anchor="middle">CONTROL LAYER</text><text class="svg-title layer-title" x="102" y="260">02 · Omphalos 控制层</text><text class="svg-small" x="102" y="284">统一管理 Skill 目录、版本包、基础校验与发布记录</text>
+        <rect class="svg-box" x="94" y="336" width="186" height="92" rx="12"/><text class="svg-title" x="116" y="370">包校验</text><text class="svg-small" x="116" y="396">结构 / 路径 / 文件大小</text>
+        <rect class="svg-box" x="316" y="336" width="186" height="92" rx="12"/><text class="svg-title" x="338" y="370">目录与版本</text><text class="svg-small" x="338" y="396">Registry、哈希、标签</text>
+        <rect class="svg-green" x="538" y="336" width="186" height="92" rx="12"/><text class="svg-title" x="560" y="370">Skill 审批</text><text class="svg-small" x="560" y="396">未审批 / 审批通过</text>
+        <rect class="svg-box" x="760" y="336" width="186" height="92" rx="12"/><text class="svg-title" x="782" y="370">版本管理</text><text class="svg-small" x="782" y="396">自动版本 / 不可变包</text>
+        <rect class="svg-box" x="982" y="336" width="104" height="92" rx="12"/><text class="svg-title" x="1000" y="370">下载</text><text class="svg-small" x="1000" y="396">按版本获取</text>
+        <rect class="architecture-relation blue" x="426" y="448" width="328" height="24" rx="12"/><text class="architecture-relation-text blue" x="590" y="464" text-anchor="middle">控制层：目录、包校验、审批、MCP</text>
+        <rect class="svg-green layer-surface" x="70" y="572" width="1040" height="156" rx="22"/><rect class="layer-accent green" x="70" y="592" width="8" height="116" rx="4"/><rect class="layer-badge green" x="950" y="590" width="132" height="26" rx="13"/><text class="layer-badge-text" x="1016" y="607" text-anchor="middle">NODE LAYER</text><text class="svg-title layer-title" x="102" y="606">03 · Mac Mini 节点层</text><text class="svg-small" x="102" y="630">SQLite 保存记录，文件仓库保存版本包，Codex 在本机试跑</text>
+        <rect class="svg-box" x="112" y="654" width="210" height="52" rx="11"/><text class="svg-title" x="140" y="685">SQLite WAL</text><text class="svg-small" x="140" y="700">状态与审计</text>
+        <rect class="svg-box" x="354" y="654" width="210" height="52" rx="11"/><text class="svg-title" x="382" y="685">Skill 文档仓库</text><text class="svg-small" x="382" y="700">版本包与测试夹具</text>
+        <rect class="svg-box" x="596" y="654" width="210" height="52" rx="11"/><text class="svg-title" x="624" y="685">身份存储</text><text class="svg-small" x="624" y="700">管理员 / Token 摘要</text>
+        <rect class="svg-box" x="838" y="654" width="210" height="52" rx="11"/><text class="svg-title" x="866" y="685">Codex / Claude Code</text><text class="svg-small" x="866" y="700">读取 Skill 完成工作</text>
+        <rect class="architecture-relation green" x="430" y="536" width="320" height="24" rx="12"/><text class="architecture-relation-text green" x="590" y="552" text-anchor="middle">节点层：本地执行、归档、证据</text>
+      </svg>
+    </div>
+    <div class="note"><strong>部署方式：</strong>以上是逻辑分层，当前同机、单个控制服务部署。网站、管理台与 MCP 共用目录和版本解析；测试与评价只保留界面占位。</div>
+  </section>
+
+  <section class="section">
+    <h2>三、Skill 类型与治理策略</h2>
+    <p>首版统一管理所有 Skill，以标签区分业务、部门、场景和适用运行时，不按风险类型建立多套审批流程。</p>
+    <div class="table-wrap"><table><thead><tr><th>保留</th><th>首版规则</th></tr></thead><tbody>
+      <tr><td>唯一 key 与名称</td><td>名称创建后自动生成唯一 key；目录支持搜索、复制 key 和独立详情路由。</td></tr>
+      <tr><td>来源与标签</td><td>Skill 来源为企业或网上；标签可选，用于首页筛选。</td></tr>
+      <tr><td>贡献与修改</td><td>管理台创建、导入或上传；修改生成新的自动版本，历史包保持原样。</td></tr>
+      <tr><td>审批</td><td>Skill 状态只有未审批和审批通过；详情测试、评价 Tab 暂为占位。</td></tr>
+    </tbody></table></div>
+    <p>企业、团队和用户分配、必装策略、强制更新与审批角色均留待后续迭代。</p>
+  </section>
+
+  <section class="section">
+    <h2>四、包校验与详情标签</h2>
+    <p>包校验在创建版本时执行，是管理台保存包的基本要求。测试与评价属于后续页面，本轮只呈现标签占位。</p>
+    <div class="grid">
+      <div class="panel"><h3>包校验 · 发布前必做</h3><p>检查 SKILL.md 与必需字段、包大小和资源引用；拒绝路径穿越、绝对路径和越界链接。结构无效时不能发布或下载。</p></div>
+      <div class="panel"><h3>测试 Tab · 未开放</h3><p>当前只保留详情导航，不运行 Codex，也不显示模拟运行结果。</p></div>
+      <div class="panel"><h3>评价 Tab · 未开放</h3><p>暂不保存评分、评论、等级或评价统计。</p></div>
+    </div>
+    <div class="note"><strong>结构校验：</strong>要求根目录含 SKILL.md 且具备 name / description；校验引用文件、路径边界、压缩大小、解压总量和文件数。上传后按 SHA-256 确认包内容。</div>
+  </section>
+
+  <section class="section">
+    <h2>五、Skill 发布物与运行方式</h2>
+    <p>发布物是完整的 Skill 文档包。保留 SKILL.md 及原有 scripts、references、assets 等相对目录，不把发布包改写成模型生成的文本。</p>
+    <pre><code>skill-name/
+├── SKILL.md
+├── scripts/       # 可选
+├── references/    # 可选
+└── assets/        # 可选</code></pre>
+    <p>平台元数据与审批状态保存在包外。版本号自动生成；每个版本包通过校验并落盘后不可覆盖，保留包哈希。修改文件生成新版本，回到未审批。</p>
+    <div class="flow">
+      <div class="step"><strong>完整包下载</strong><span>选择历史版本或下载默认的最新审批版本；下载返回精确版本与 SHA-256。</span></div>
+      <div class="step"><strong>Streamable HTTP MCP</strong><span>使用 Bearer Token 搜索 Skill 并按需读取 SKILL.md 和包地址。</span></div>
+      <div class="step"><strong>Agent 使用</strong><span>Agent 通过下载包或 MCP 读取 Skill；平台不接管用户的日常会话。</span></div>
+    </div>
+    <p>平台不采集员工在原生 Agent 中的日常使用历史。当前不实现 CLI 或自动更新。</p>
+    <div class="note"><strong>默认解析：</strong>已审批 Skill 不指定版本时取最新版本；明确指定历史版本时精确返回，不存在则报错。</div>
+  </section>
+
+  <section class="section">
+    <h2>六、Skill 状态与版本解析</h2>
+    <p>用户只看到两种 Skill 审批状态；版本是自动编号的不可变包。“测试”和“评价”详情标签目前只展示未开放占位。</p>
+    <div class="flow">
+      <div class="step"><strong><span class="status amber">未审批</span></strong><span>新建 Skill 或新增版本后的状态；不进入公开目录、下载与 MCP 检索。</span></div>
+      <div class="step"><strong><span class="status green">审批通过</span></strong><span>管理员审批后进入网站目录与 MCP 搜索；后续内容修改生成新版本并重新审批。</span></div>
+    </div>
+    <div class="table-wrap"><table><thead><tr><th>请求</th><th>解析规则</th></tr></thead><tbody>
+      <tr><td>只给 Skill key</td><td>取最新审批通过版本；没有审批版本时明确报错，不返回未审批包。</td></tr>
+      <tr><td>指定完整版本</td><td>返回已审批 Skill 中的精确版本；版本不存在时报错，不静默换版。</td></tr>
+      <tr><td>修改 Skill 内容</td><td>创建新的自动版本号，校验后保存不可变包，Skill 状态变为未审批。</td></tr>
+    </tbody></table></div>
+    <p>审批通过不是复杂发布生命周期；试跑与评分目前不参与审批，也不在本轮实现。</p>
+  </section>
+
+  <section class="section">
+    <h2>七、数据与模块设计</h2>
+    <div class="table-wrap"><table><thead><tr><th>对象</th><th>保存内容</th></tr></thead><tbody>
+      <tr><td>Skill</td><td>ID、唯一 key、名称、可选标签、来源（企业 / 网上）与审批状态。</td></tr>
+      <tr><td>SkillVersion</td><td>ID、自动版本号、不可变包 SHA-256、包文件引用与创建时间。</td></tr>
+      <tr><td>AdminAccount</td><td>固定 admin 账号、显示名称、加盐密码摘要；HttpOnly 本机会话有过期时间。</td></tr>
+      <tr><td>AccessToken</td><td>Token 名称、不可逆摘要、前缀、最后使用时间与撤销时间。</td></tr>
+    </tbody></table></div>
+    <p>Skill key 唯一，同一 Skill 的版本号唯一。SQLite WAL 保存元数据，文件系统保存版本包与试跑产物。先在暂存目录完成包校验与持久化，再提交发布记录；崩溃残留文件可清理，不暴露未完成包。</p>
+    <p>对下载包的实际字节计算 SHA-256，发布后保持包文件不变；下载时返回版本与校验值。元数据、日志和测试报告不进入包哈希，避免循环依赖。备份包含数据库与引用的不可变包，恢复时检查引用及哈希。</p>
+    <p>Monorepo 继续采用 pnpm workspace + TypeScript、Node 22、SQLite。首版使用一个控制服务，模块按目录、包存储、试跑、发布和下载划分；共享契约放 packages/contracts。新增数据库结构附 migration。</p>
+  </section>
+
+  <section class="section">
+    <h2>八、扩展边界</h2>
+    <div class="grid">
+      <div class="panel"><h3>Omphalos · 当前</h3><p>Skill 网站、管理员登录、审批、不可变版本、ZIP 下载与本机 MCP Server。</p></div>
+      <div class="panel"><h3>MCP Hub · 以后</h3><p>独立服务提供 MCP 工具接入与网关；未来 Omphalos MCP 可复用目录、版本解析与下载用例。</p></div>
+      <div class="panel"><h3>New API · 以后</h3><p>独立服务管理模型 API 的令牌、额度与用量；通过适配器接入，凭据不写入 Skill 包。</p></div>
+    </div>
+    <p>当前不开发 MCP Hub、New API、SQL 管理后台、组织分配、多节点、回滚和自动更新。只保留必要模块边界，不预建这些服务的数据库或复杂框架。</p>
+  </section>
+
+  <section class="section">
+    <h2>九、用户侧获取：下载与 MCP</h2>
+    <p>用户有两种方式：网页下载完整版本包，或通过 Streamable HTTP MCP 搜索并读取 Skill。当前不实现 Omphalos CLI。</p>
+    <pre><code>MCP endpoint: http://127.0.0.1:4310/mcp
+Authorization: Bearer &lt;admin-created-token&gt;
+Tools: search_skills, get_skill</code></pre>
+    <p>MCP Token 与后续 API 复用同一套 SQLite 哈希校验与撤销机制。当前服务只监听本机回环地址，因此仅同机 Agent 可连接；跨设备访问、TLS 与网关部署未开放。</p>
+  </section>
+
+  <section class="section">
+    <h2>十、业界实践对照</h2>
+    <p>包格式遵循 Agent Skills 的 SKILL.md 与资源目录约定，平台在外层保存版本与发布元数据。遵循格式不等于所有客户端已经验证兼容。</p>
+    <p>当前详情页的测试与评价仅为占位，不宣称已实现真实试跑或评分。Codex 运行时模块仍在仓库中，但本轮管理台不提供试跑操作。</p>
+  </section>
+
+  <section class="section">
+    <h2>十一、身份与访问</h2>
+    <p>首次启动时由管理员设置固定 <code>admin</code> 账号的密码和显示名称。密码以加盐 scrypt 摘要保存；会话令牌仅保存 SHA-256 摘要，通过 HttpOnly SameSite Cookie 使用。</p>
+    <p>管理台写接口只接受管理员会话。MCP 使用单独可撤销的 Bearer Token；数据库不保存 Token 明文。每个 Token 只显示一次，避免令牌泄漏到 Skill 包和日志。</p>
+    <p>控制服务、管理台、只读网站、下载与 MCP 当前统一绑定 <code>127.0.0.1</code>。这限制了远端 Mac / Agent 连接；启用局域网或云端访问前还需设置 TLS、网络边界与部署认证。</p>
+  </section>
+
+  <section class="section">
+    <h2>十二、开发顺序与验收进度</h2>
+    <p>当前代码已从早期 beta / stable 方案切换为管理员登录、未审批 / 审批通过两态，以及下载 / MCP 两种获取方式。</p>
+    <div class="flow">
+      <div class="step"><strong>先做目录与包</strong><span>SQLite migration、创建 / 上传、结构校验、不可变版本包。</span></div>
+      <div class="step"><strong>接登录与审批</strong><span>单管理员初始化、修改密码、Token 管理与 Skill 两态审批。</span></div>
+      <div class="step"><strong>接下载与 MCP</strong><span>完整 ZIP 指定版本下载，MCP 搜索与读取共享同一 Token 验证。</span></div>
+      <div class="step"><strong>占位测试与评价</strong><span>当前只保留页面 Tab，不接入真实试跑、评分或评价。</span></div>
+    </div>
+    <p>本机验收应覆盖：首次初始化、登录与改密；创建 / 导入后未审批不可见；审批后目录搜索、复制 key、指定版本 ZIP 下载与哈希；MCP Token 鉴权、撤销与工具调用；新版本重新审批；重启后数据与包可读。</p>
+    <p>自动化测试通过不等于浏览器验收；Fake Runtime 不等于真实 Codex 验证。测试与评价功能仍未实现。</p>
+  </section>
+
+  <footer>本方案包含设计边界和当前实现进度。状态更新于 2026-11-25；最终交付以实际运行、测试与浏览器验收记录为准。</footer>
+</main>
+</body>
+</html>

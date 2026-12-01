@@ -1,0 +1,23 @@
+{
+  "name": "omphalos",
+  "private": true,
+  "version": "0.1.0",
+  "description": "企业本地 Agent Skill 与 MCP 中转中心",
+  "packageManager": "pnpm@10.12.4",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "typecheck": "pnpm -r typecheck",
+    "test": "pnpm -r test",
+    "build": "pnpm -r build",
+    "start": "pnpm --filter @omphalos/control-plane start"
+  },
+  "devDependencies": {
+    "@types/node": "^24.10.1",
+    "typescript": "^5.9.3"
+  },
+  "pnpm": {
+    "onlyBuiltDependencies": ["esbuild"]
+  }
+}

@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 248" width="960" height="248" role="img" aria-label="Skill 全生命周期流转图">
+  <defs>
+    <style>
+      .bg { fill: #ffffff; }
+      .step { fill: #fafafa; stroke: #e5e5e7; stroke-width: 1; }
+      .step-accent { fill: #f2f7ff; stroke: #bfd4f8; stroke-width: 1.2; }
+      .num { font-family: "Geist", -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif; font-size: 11px; font-weight: 700; fill: #0071e3; }
+      .title { font-family: "Geist", -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif; font-size: 16px; font-weight: 600; fill: #181818; }
+      .subtitle { font-family: "Geist", -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif; font-size: 12px; font-weight: 400; fill: #6a6a6a; }
+      .card-title { font-family: "Geist", -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif; font-size: 14px; font-weight: 600; fill: #181818; }
+      .card-desc { font-family: "Geist", -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif; font-size: 12px; font-weight: 400; fill: #6a6a6a; }
+      .badge { fill: #ffffff; stroke: #e5e5e7; stroke-width: 1; }
+      .badge-text { font-family: "Geist", -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif; font-size: 11px; font-weight: 500; fill: #48484a; }
+      .arrow { stroke: #b8b8bf; stroke-width: 1.6; fill: none; }
+    </style>
+    <marker id="wf-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 1 1 L 9 5 L 1 9 z" fill="#98a2b3"/>
+    </marker>
+  </defs>
+
+  <rect class="bg" width="960" height="248" rx="20"/>
+  <text x="36" y="40" class="title">Skill 全生命周期流转</text>
+  <text x="36" y="60" class="subtitle">提交即校验 · 全量待审 · 看 Diff 定版 · 网页与 MCP 实时同步分发</text>
+
+  <!-- Step 1 -->
+  <rect x="36" y="84" width="202" height="136" rx="14" class="step"/>
+  <text x="54" y="110" class="num">STEP 01</text>
+  <text x="54" y="132" class="card-title">提交与上传</text>
+  <text x="54" y="154" class="card-desc">支持文件夹、.zip、.skill</text>
+  <text x="54" y="172" class="card-desc">单文件与在线编辑发版</text>
+  <rect x="54" y="186" width="146" height="22" rx="11" class="badge"/>
+  <text x="66" y="201" class="badge-text">自动校验 SKILL.md</text>
+
+  <line x1="238" y1="152" x2="262" y2="152" class="arrow" marker-end="url(#wf-arrow)"/>
+
+  <!-- Step 2 -->
+  <rect x="266" y="84" width="202" height="136" rx="14" class="step"/>
+  <text x="284" y="110" class="num">STEP 02</text>
+  <text x="284" y="132" class="card-title">统一进入待审批</text>
+  <text x="284" y="154" class="card-desc">不公开、不暴露给 MCP</text>
+  <text x="284" y="172" class="card-desc">作者可在「我的 Skill」跟踪</text>
+  <rect x="284" y="186" width="144" height="22" rx="11" class="badge"/>
+  <text x="296" y="201" class="badge-text">审批中防重复发版</text>
+
+  <line x1="468" y1="152" x2="492" y2="152" class="arrow" marker-end="url(#wf-arrow)"/>
+
+  <!-- Step 3 -->
+  <rect x="496" y="84" width="202" height="136" rx="14" class="step"/>
+  <text x="514" y="110" class="num">STEP 03</text>
+  <text x="514" y="132" class="card-title">审 Diff 与定版</text>
+  <text x="514" y="154" class="card-desc">全屏逐文件比对变更</text>
+  <text x="514" y="172" class="card-desc">批准时选微调/更新/改版</text>
+  <rect x="514" y="186" width="150" height="22" rx="11" class="badge"/>
+  <text x="526" y="201" class="badge-text">不可变包 + 驳回留痕</text>
+
+  <line x1="698" y1="152" x2="722" y2="152" class="arrow" marker-end="url(#wf-arrow)"/>
+
+  <!-- Step 4 -->
+  <rect x="726" y="84" width="198" height="136" rx="14" class="step-accent"/>
+  <text x="744" y="110" class="num">STEP 04</text>
+  <text x="744" y="132" class="card-title">网站与 MCP 分发</text>
+  <text x="744" y="154" class="card-desc">按 L1/L2/L3 分级可见</text>
+  <text x="744" y="172" class="card-desc">Agent 带 Token 按需读取</text>
+  <rect x="744" y="186" width="154" height="22" rx="11" class="badge"/>
+  <text x="756" y="201" class="badge-text">ZIP 下载 + MCP 计数</text>
+</svg>

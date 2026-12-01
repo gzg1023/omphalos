@@ -1,0 +1,111 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" width="960" height="540" role="img" aria-label="Omphalos SkillHub 技术架构图">
+  <defs>
+    <style>
+      .bg { fill: #ffffff; }
+      .frame { fill: #fafafa; stroke: #e5e5e7; stroke-width: 1; }
+      .card { fill: #ffffff; stroke: #e5e5e7; stroke-width: 1; }
+      .accent-box { fill: #f2f7ff; stroke: #bfd4f8; stroke-width: 1.2; }
+      .dark-box { fill: #181818; }
+      .title { font-family: "Geist", -apple-system, BlinkMacSystemFont, "PingFang SC", "Helvetica Neue", sans-serif; font-size: 16px; font-weight: 600; fill: #181818; }
+      .subtitle { font-family: "Geist", -apple-system, BlinkMacSystemFont, "PingFang SC", "Helvetica Neue", sans-serif; font-size: 12px; font-weight: 500; fill: #6a6a6a; }
+      .section-label { font-family: "Geist", -apple-system, BlinkMacSystemFont, "PingFang SC", "Helvetica Neue", sans-serif; font-size: 11px; font-weight: 600; fill: #6a6a6a; letter-spacing: 0.06em; }
+      .card-title { font-family: "Geist", -apple-system, BlinkMacSystemFont, "PingFang SC", "Helvetica Neue", sans-serif; font-size: 14px; font-weight: 600; fill: #181818; }
+      .card-desc { font-family: "Geist", -apple-system, BlinkMacSystemFont, "PingFang SC", "Helvetica Neue", sans-serif; font-size: 12px; font-weight: 400; fill: #6a6a6a; }
+      .accent-title { font-family: "Geist", -apple-system, BlinkMacSystemFont, "PingFang SC", "Helvetica Neue", sans-serif; font-size: 14px; font-weight: 600; fill: #0071e3; }
+      .pill { fill: #f2f4f7; }
+      .pill-accent { fill: #e8f1ff; }
+      .pill-text { font-family: "Geist", -apple-system, BlinkMacSystemFont, "PingFang SC", "Helvetica Neue", sans-serif; font-size: 11px; font-weight: 500; fill: #48484a; }
+      .pill-accent-text { font-family: "Geist", -apple-system, BlinkMacSystemFont, "PingFang SC", "Helvetica Neue", sans-serif; font-size: 11px; font-weight: 600; fill: #0071e3; }
+      .arrow { stroke: #c7c7cc; stroke-width: 1.5; fill: none; }
+      .arrow-accent { stroke: #0071e3; stroke-width: 1.5; fill: none; }
+    </style>
+    <marker id="arrow-gray" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 1 1 L 9 5 L 1 9 z" fill="#b8b8bf"/>
+    </marker>
+    <marker id="arrow-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 1 1 L 9 5 L 1 9 z" fill="#0071e3"/>
+    </marker>
+  </defs>
+
+  <rect class="bg" width="960" height="540" rx="20"/>
+
+  <!-- Header -->
+  <text x="36" y="42" class="title">Omphalos · 企业内部 AI 能力中枢架构</text>
+  <text x="36" y="62" class="subtitle">统一身份与 Token 中间层之上，当前落地 SkillHub 模块，预留 MCP Hub / New API 等扩展边界（Node 22 · SQLite WAL）</text>
+
+  <!-- Layer 1: Clients -->
+  <text x="36" y="96" class="section-label">接入端 · CLIENTS</text>
+
+  <rect x="36" y="108" width="280" height="80" rx="14" class="card"/>
+  <text x="56" y="136" class="card-title">Skill 网站 &amp; 我的 Skill</text>
+  <text x="56" y="156" class="card-desc">目录浏览 · 合集/多标签筛选 · 历史版本下载</text>
+  <text x="56" y="174" class="card-desc">成员提交 · 发布迭代 · 查看审批记录</text>
+
+  <rect x="340" y="108" width="280" height="80" rx="14" class="card"/>
+  <text x="360" y="136" class="card-title">本机管理台（/admin）</text>
+  <text x="360" y="156" class="card-desc">全屏 Diff 审核定版 · 批量目录/ZIP 导入</text>
+  <text x="360" y="174" class="card-desc">L1 / L2 / L3 分级规则 · 合集与标签管理</text>
+
+  <rect x="644" y="108" width="280" height="80" rx="14" class="accent-box"/>
+  <text x="664" y="136" class="accent-title">AI Agent（Streamable HTTP MCP）</text>
+  <text x="664" y="156" class="card-desc">Claude Code · Codex · 腾讯 WorkBuddy</text>
+  <text x="664" y="174" class="card-desc">Bearer Token 鉴权 · /mcp 与 ZIP 下载通用</text>
+
+  <!-- Arrows Layer 1 -> Layer 2 -->
+  <line x1="176" y1="188" x2="176" y2="220" class="arrow" marker-end="url(#arrow-gray)"/>
+  <line x1="480" y1="188" x2="480" y2="220" class="arrow" marker-end="url(#arrow-gray)"/>
+  <line x1="784" y1="188" x2="784" y2="220" class="arrow-accent" marker-end="url(#arrow-blue)"/>
+
+  <!-- Layer 2: Identity & Token Broker -->
+  <rect x="36" y="224" width="888" height="82" rx="14" class="frame"/>
+  <text x="56" y="250" class="card-title">统一身份与凭证中间层（IdentityBroker）</text>
+  <text x="56" y="272" class="card-desc">统一收口浏览器 Session Cookie 与个人 Bearer Token（skh_），实时关联最新用户等级与停用状态</text>
+
+  <rect x="56" y="282" width="142" height="18" rx="9" class="pill"/>
+  <text x="68" y="294" class="pill-text">scrypt + Session 哈希</text>
+
+  <rect x="208" y="282" width="184" height="18" rx="9" class="pill-accent"/>
+  <text x="220" y="294" class="pill-accent-text">Token SHA-256 + AES-GCM</text>
+
+  <rect x="402" y="282" width="160" height="18" rx="9" class="pill"/>
+  <text x="414" y="294" class="pill-text">公开 / L1 / L2 / L3 阶梯</text>
+
+  <rect x="572" y="282" width="212" height="18" rx="9" class="pill"/>
+  <text x="584" y="294" class="pill-text">user_service_bindings 扩展预留</text>
+
+  <!-- Arrows Layer 2 -> Layer 3 -->
+  <line x1="480" y1="306" x2="480" y2="334" class="arrow" marker-end="url(#arrow-gray)"/>
+
+  <!-- Layer 3: Control Plane Core -->
+  <rect x="36" y="338" width="888" height="92" rx="14" class="frame"/>
+  <text x="56" y="362" class="section-label">业务模块层 · SKILLHUB（当前首个落地模块 · 预留 MCP HUB / NEW API 扩展）</text>
+
+  <rect x="56" y="372" width="198" height="44" rx="10" class="card"/>
+  <text x="70" y="391" class="card-title">目录与分级权限</text>
+  <text x="70" y="407" class="card-desc">公开/阶梯可见性实时隔离</text>
+
+  <rect x="268" y="372" width="198" height="44" rx="10" class="card"/>
+  <text x="282" y="391" class="card-title">包校验与按需解压</text>
+  <text x="282" y="407" class="card-desc">防越界 · 大包单文件毫秒级读取</text>
+
+  <rect x="480" y="372" width="198" height="44" rx="10" class="card"/>
+  <text x="494" y="391" class="card-title">审批定版与 Diff</text>
+  <text x="494" y="407" class="card-desc">全量待审 · 批准时原子定版</text>
+
+  <rect x="692" y="372" width="212" height="44" rx="10" class="accent-box"/>
+  <text x="706" y="391" class="accent-title">只读 MCP Server</text>
+  <text x="706" y="407" class="card-desc">get_skill · read_skill_file · search</text>
+
+  <!-- Arrows Layer 3 -> Layer 4 -->
+  <line x1="256" y1="430" x2="256" y2="454" class="arrow" marker-end="url(#arrow-gray)"/>
+  <line x1="704" y1="430" x2="704" y2="454" class="arrow" marker-end="url(#arrow-gray)"/>
+
+  <!-- Layer 4: Storage -->
+  <rect x="36" y="458" width="432" height="58" rx="12" class="card"/>
+  <text x="56" y="483" class="card-title">SQLite WAL（.omphalos/omphalos.sqlite）</text>
+  <text x="56" y="502" class="card-desc">Skill 元数据 · 版本审批记录 · 账号等级 · 个人 Token 与服务绑定</text>
+
+  <rect x="492" y="458" width="432" height="58" rx="12" class="card"/>
+  <text x="512" y="483" class="card-title">不可变包仓库（.omphalos/packages/）</text>
+  <text x="512" y="502" class="card-desc">按 &lt;key&gt;/&lt;version&gt;.zip 持久化 · SHA-256 校验 · 启动自动核对</text>
+</svg>

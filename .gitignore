@@ -13,5 +13,6 @@ coverage/
 *.db
 *.db-*
 .omphalos/
+.omphalos-acceptance/
 .worktrees/
 Omphalos-plan.html

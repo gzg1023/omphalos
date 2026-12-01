@@ -1,0 +1,23 @@
+{
+  "name": "@omphalos/control-plane",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json",
+    "build": "tsc -p tsconfig.json",
+    "test": "pnpm build && node --test dist/**/*.test.js",
+    "start": "node dist/server.js"
+  },
+  "dependencies": {
+    "@hono/node-server": "^1.13.8",
+    "@modelcontextprotocol/server": "^2.4.0",
+    "@omphalos/contracts": "workspace:*",
+    "fflate": "^0.8.2",
+    "hono": "^4.9.7",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@omphalos/web": "workspace:*"
+  }
+}

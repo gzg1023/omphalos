@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101b2b">
+  <title>SkillHub · 产品与技术架构</title>
+  <style>
+    :root{color-scheme:light;--ink:#172337;--muted:#66758a;--line:#dce4ee;--paper:#f4f7fa;--white:#fff;--navy:#101b2b;--blue:#315fd3;--blue-soft:#edf3ff;--teal:#087f77;--teal-soft:#e9f7f5;--gold:#a86314;--gold-soft:#fff4e7;--mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+    *{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.65 Inter,-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif}a{color:inherit}code{font-family:var(--mono);font-size:.9em;background:#edf0f4;padding:.15em .4em;border-radius:4px;overflow-wrap:anywhere}
+    .masthead{background:var(--navy);color:#f5f8fc;padding:46px max(24px,calc((100vw - 1120px)/2)) 38px;position:relative;overflow:hidden}.masthead:after{content:"";position:absolute;width:410px;height:410px;border:1px solid #31435b;border-radius:50%;right:4vw;top:-285px;box-shadow:0 0 0 42px #17263a,0 0 0 84px #142237}.brand{font:750 12px/1.2 var(--mono);letter-spacing:.16em;color:#9db8e5}.masthead h1{font-size:clamp(34px,5vw,54px);line-height:1.06;letter-spacing:-.05em;margin:17px 0 12px}.masthead p{color:#bdc8d8;margin:0;max-width:720px}.mast-meta{display:flex;gap:9px;flex-wrap:wrap;margin-top:24px}.mast-meta span{font:11px var(--mono);border:1px solid #3b4c63;border-radius:99px;padding:6px 10px;color:#d1d9e4}
+    main{max-width:1120px;margin:auto;padding:22px 24px 68px}.section{padding:34px 0;border-bottom:1px solid var(--line)}.section:last-child{border:0}.section-head{display:grid;grid-template-columns:48px 1fr;gap:12px;align-items:start;margin-bottom:19px}.section-no{font:12px var(--mono);color:var(--blue);padding-top:5px}.section h2{font-size:23px;line-height:1.2;letter-spacing:-.035em;margin:0 0 7px}.section-intro{color:var(--muted);margin:0;max-width:790px}.cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px}.card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:19px}.card h3{font-size:15px;margin:0 0 6px}.card p{font-size:13px;color:var(--muted);margin:0}.card .icon{display:grid;place-items:center;width:30px;height:30px;border-radius:9px;background:var(--blue-soft);color:var(--blue);font-weight:750;margin-bottom:12px}
+    .feature-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 28px}.feature{display:grid;grid-template-columns:105px 1fr;gap:14px;padding:13px 0;border-top:1px solid var(--line)}.feature strong{font-size:13px}.feature span{font-size:13px;color:var(--muted)}.pill{display:inline-block;font-size:11px;line-height:1.6;padding:2px 8px;border-radius:99px;background:var(--blue-soft);color:#2853b4;white-space:nowrap}.pill.green{background:#eaf7f0;color:#14714d}.pill.gray{background:#eef1f5;color:#5c6879}.note{border-left:3px solid var(--teal);background:var(--teal-soft);padding:11px 14px;color:#285c59;font-size:13px;margin-top:16px;border-radius:0 8px 8px 0}
+    .diagram-shell{background:#fff;border:1px solid var(--line);border-radius:13px;padding:12px;overflow:hidden}.diagram{display:block;width:100%;height:auto}.diagram text{font-family:Inter,-apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif;fill:var(--ink)}.diagram .label{font-size:14px;font-weight:720}.diagram .small{font-size:11px;fill:#65748a}.diagram .tiny{font-size:10px;fill:#65748a}.diagram .box{fill:#fff;stroke:#cfd8e3;stroke-width:1.5}.diagram .surface{fill:#f5f8fb;stroke:#cbd6e1;stroke-width:1.5}.diagram .edge{stroke:#8795a7;stroke-width:1.6;fill:none;marker-end:url(#arrow)}.diagram .edge-blue{stroke:#315fd3;stroke-width:1.8;fill:none;marker-end:url(#arrow-blue)}.diagram .edge-teal{stroke:#087f77;stroke-width:1.8;fill:none;marker-end:url(#arrow-teal)}.diagram .blue{fill:#edf3ff;stroke:#86a4e5}.diagram .teal{fill:#e9f7f5;stroke:#71bdb6}.diagram .gold{fill:#fff4e7;stroke:#e6ba84}.legend{display:flex;gap:18px;flex-wrap:wrap;margin:11px 2px 0;color:var(--muted);font-size:12px}.legend span{display:flex;align-items:center;gap:7px}.swatch{width:9px;height:9px;border-radius:2px;background:var(--blue)}.swatch.teal{background:var(--teal)}.swatch.gold{background:var(--gold)}
+    .auth-flow{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;counter-reset:step}.auth-step{position:relative;background:#fff;border:1px solid var(--line);border-top:2px solid var(--blue);border-radius:8px;padding:15px;min-height:114px}.auth-step:before{counter-increment:step;content:counter(step,decimal-leading-zero);display:block;color:var(--blue);font:11px var(--mono);margin-bottom:8px}.auth-step h3{font-size:13px;margin:0 0 5px}.auth-step p{font-size:12px;line-height:1.55;color:var(--muted);margin:0}.footer{color:var(--muted);font-size:12px;padding:22px 0 0}
+    @media(max-width:760px){.masthead{padding:35px 20px}.masthead:after{right:-220px}.masthead h1{font-size:38px}main{padding:12px 18px 46px}.section{padding:26px 0}.section-head{grid-template-columns:34px 1fr}.cards,.feature-list{grid-template-columns:1fr}.auth-flow{grid-template-columns:1fr 1fr}.diagram-shell{padding:6px}.diagram .tiny{font-size:12px}}
+    @media(max-width:480px){.auth-flow{grid-template-columns:1fr}.diagram .small{font-size:12px}.diagram .label{font-size:13px}}
+    @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+  </style>
+</head>
+<body>
+  <header class="masthead">
+    <div class="brand">SKILLHUB</div>
+    <h1>产品与技术架构</h1>
+    <p>SkillHub 为企业提供统一的 Skill 目录、版本管理与分发入口，让团队可以发现、维护并通过网页下载或 MCP 获取经过审批的 Skill。</p>
+    <div class="mast-meta"><span>Skill 目录</span><span>版本与审批</span><span>下载 + MCP</span><span>Vue 3</span><span>Node.js</span><span>SQLite</span></div>
+  </header>
+
+  <main>
+    <section class="section">
+      <div class="section-head"><div class="section-no">01</div><div><h2>产品能力</h2><p class="section-intro">SkillHub 将 Skill 作为可浏览、可维护、可审批和可分发的完整文件包管理。Skill 保留 SKILL.md 与配套资源目录。</p></div></div>
+      <div class="cards">
+        <article class="card"><div class="icon">01</div><h3>发现 Skill</h3><p>按企业 Skill 或网上 Skill 浏览与搜索，使用可选标签筛选。每个 Skill 有独立详情页，可复制唯一 key 并查看版本。</p></article>
+        <article class="card"><div class="icon">02</div><h3>维护与审批</h3><p>管理员创建 Skill 或导入完整文件包。系统自动生成版本；内容变更保留历史版本，并由管理员审批后对外提供。</p></article>
+        <article class="card"><div class="icon">03</div><h3>获取与使用</h3><p>用户可选择版本下载完整 Skill 包，也可通过 MCP 搜索和读取已审批的 Skill，接入支持 MCP 的 Agent。</p></article>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head"><div class="section-no">02</div><div><h2>目录与 Skill 详情</h2><p class="section-intro">目录把 Skill 来源、类型标签和版本信息呈现在同一套浏览体验中。</p></div></div>
+      <div class="feature-list">
+        <div class="feature"><strong>Skill 来源</strong><span>企业 Skill 与网上 Skill 分开展示，便于查找和管理。</span></div>
+        <div class="feature"><strong>可选标签</strong><span>管理员可添加标签；用户可以按标签筛选目录。</span></div>
+        <div class="feature"><strong>独立详情</strong><span>每个 Skill 有自己的详情页面，可查看名称、说明、key 和版本。</span></div>
+        <div class="feature"><strong>版本选择</strong><span>可查看已审批版本并选择历史版本下载；默认提供最新审批通过版本。</span></div>
+        <div class="feature"><strong>测试</strong><span>作者可为 Skill 配置示例输入并执行试跑，查看实际输出与检查结果，确认 Skill 是否达到预期。</span></div>
+        <div class="feature"><strong>评价</strong><span>使用者可对 Skill 评分并留下体验反馈，帮助团队了解质量、发现问题并选择合适的 Skill。</span></div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head"><div class="section-no">03</div><div><h2>管理与版本流程</h2><p class="section-intro">登录后显示管理入口；未登录用户可以浏览和获取已审批的 Skill。</p></div></div>
+      <div class="feature-list">
+        <div class="feature"><strong>创建或导入</strong><span>管理员可创建 Skill，或导入包含 SKILL.md、scripts、references、assets 等内容的完整目录或压缩包。</span></div>
+        <div class="feature"><strong>自动版本</strong><span>系统为每次内容提交生成版本号。已保存的版本包保持不变，修改内容会形成新版本。</span></div>
+        <div class="feature"><strong>结构校验</strong><span>保存前检查必要文件、资源引用和路径边界，减少不完整或无法使用的包进入目录。</span></div>
+        <div class="feature"><strong>两种状态</strong><span><span class="pill">未审批</span> 新增内容的默认状态；<span class="pill green">审批通过</span> 管理员确认后可在目录中获取。</span></div>
+        <div class="feature"><strong>飞书通知</strong><span>Skill 发布或更新后，可通过飞书 IM 通知团队成员，及时了解新增 Skill 和版本变化。</span></div>
+        <div class="feature"><strong>精准下载</strong><span>选择历史版本时返回对应版本；未指定版本时返回最新审批通过版本。</span></div>
+        <div class="feature"><strong>完整性校验</strong><span>版本包保存校验值，下载时可用于确认文件内容完整。</span></div>
+      </div>
+      <div class="note">Skill 包保留原始目录结构。平台信息与审批状态由 SkillHub 独立管理，不会改写包内文件。</div>
+    </section>
+
+    <section class="section">
+      <div class="section-head"><div class="section-no">04</div><div><h2>技术架构</h2><p class="section-intro">网站、管理台与 MCP 连接到统一的 Skill 服务。服务负责目录和版本逻辑，并使用 SQLite 与本机文件存储持久化信息和版本包。</p></div></div>
+      <div class="diagram-shell">
+        <svg class="diagram" viewBox="0 0 1100 480" role="img" aria-labelledby="arch-title arch-desc">
+          <title id="arch-title">SkillHub 产品与技术架构图</title>
+          <desc id="arch-desc">浏览器和 MCP 客户端连接 SkillHub 服务；服务通过 Skill 与认证模块访问 SQLite 和本机文件仓库。</desc>
+          <defs>
+            <marker id="arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#8795a7"/></marker>
+            <marker id="arrow-blue" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#315fd3"/></marker>
+            <marker id="arrow-teal" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#087f77"/></marker>
+          </defs>
+          <rect x="18" y="52" width="245" height="118" rx="11" class="box blue"/>
+          <text x="40" y="84" class="label">Skill 网站与管理台</text><text x="40" y="109" class="small">浏览器 · Vue 3 · Vue Router</text><text x="40" y="132" class="small">目录、详情与管理页面</text><text x="40" y="153" class="tiny">登录后显示管理入口</text>
+          <rect x="18" y="278" width="245" height="92" rx="11" class="box teal"/>
+          <text x="40" y="312" class="label">MCP 客户端</text><text x="40" y="337" class="small">兼容 MCP 的 Agent</text><text x="40" y="356" class="tiny">使用访问凭据连接</text>
+
+          <rect x="300" y="22" width="782" height="435" rx="15" class="surface"/>
+          <text x="326" y="54" class="label">SkillHub 服务 · Node.js</text><text x="326" y="75" class="small">统一提供产品页面、目录管理与 Skill 分发能力</text>
+          <rect x="340" y="105" width="230" height="72" rx="9" class="box"/>
+          <text x="361" y="135" class="label">Web 服务</text><text x="361" y="157" class="small">Hono · 页面与请求处理</text>
+          <rect x="610" y="105" width="205" height="72" rx="9" class="box teal"/>
+          <text x="631" y="135" class="label">MCP 接入</text><text x="631" y="157" class="small">Streamable HTTP</text>
+          <rect x="855" y="105" width="195" height="72" rx="9" class="box gold"/>
+          <text x="876" y="135" class="label">登录与认证</text><text x="876" y="157" class="small">管理员会话 · 访问 Token</text>
+
+          <rect x="340" y="232" width="710" height="88" rx="10" class="box blue"/>
+          <text x="365" y="263" class="label">Skill 服务</text><text x="365" y="286" class="small">目录搜索 · 版本管理 · 包校验 · 审批 · 文件读取与下载</text><text x="365" y="306" class="tiny">网页和 MCP 共用 Skill 目录及版本解析</text>
+
+          <rect x="365" y="369" width="285" height="64" rx="9" class="box"/>
+          <text x="389" y="397" class="label">SQLite</text><text x="389" y="418" class="small">Skill 与管理员信息</text>
+          <rect x="700" y="369" width="325" height="64" rx="9" class="box"/>
+          <text x="724" y="397" class="label">本机文件仓库</text><text x="724" y="418" class="small">完整 Skill 版本包</text>
+
+          <path d="M263 111 H340" class="edge-blue"/>
+          <path d="M263 324 H292 V192 H712 V177" class="edge-teal"/>
+          <path d="M455 177 V232" class="edge"/><path d="M712 177 V232" class="edge-teal"/><path d="M952 177 V205 H930 V232" class="edge"/>
+          <path d="M570 320 V344 H507 V369" class="edge-blue"/><path d="M820 320 V344 H862 V369" class="edge-blue"/>
+        </svg>
+      </div>
+      <div class="legend"><span><i class="swatch"></i>网站与服务</span><span><i class="swatch teal"></i>MCP 接入</span><span><i class="swatch gold"></i>身份认证</span></div>
+    </section>
+
+    <section class="section">
+      <div class="section-head"><div class="section-no">05</div><div><h2>技术组成</h2><p class="section-intro">采用轻量单体服务，优先满足企业内部部署与本地数据管理。</p></div></div>
+      <div class="feature-list">
+        <div class="feature"><strong>前端</strong><span>Vue 3、Vue Router 与 Vite，提供目录网站和管理页面。</span></div>
+        <div class="feature"><strong>服务端</strong><span>Node.js 与 TypeScript，Hono 负责承载服务入口和请求处理。</span></div>
+        <div class="feature"><strong>数据存储</strong><span>使用 SQLite 保存 Skill 信息、版本关系与管理员认证信息。</span></div>
+        <div class="feature"><strong>文件存储</strong><span>本机文件系统保存完整 Skill 包及其原有目录内容。</span></div>
+        <div class="feature"><strong>Agent 接入</strong><span>通过 MCP 提供 Skill 搜索与内容读取能力，并可扩展连接 MCP Hub、企业自有 MCP 服务及自建 Agent。</span></div>
+        <div class="feature"><strong>团队通知</strong><span>可集成飞书 IM，在 Skill 发布或更新时向团队推送消息。</span></div>
+        <div class="feature"><strong>部署方式</strong><span>服务与数据可部署在企业自有设备或服务器，便于按企业环境管理。</span></div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head"><div class="section-no">06</div><div><h2>登录与访问</h2><p class="section-intro">同一网站根据登录状态显示相应功能，员工目录访问与管理员操作在界面和权限上区分。</p></div></div>
+      <div class="auth-flow" aria-label="管理员登录与功能访问流程">
+        <article class="auth-step"><h3>浏览 Skill</h3><p>未登录可访问目录、搜索 Skill，并查看已审批内容。</p></article>
+        <article class="auth-step"><h3>管理员登录</h3><p>管理员使用账号密码进入管理功能。</p></article>
+        <article class="auth-step"><h3>管理 Skill</h3><p>登录后可创建、导入、更新和审批 Skill。</p></article>
+        <article class="auth-step"><h3>接入 Agent 与 MCP Hub</h3><p>统一对接 MCP Hub、企业自有 MCP 服务或自建 Agent，集中提供 Skill 查找与调用能力。</p></article>
+      </div>
+      <p class="footer">Skill 测试、使用评价、飞书通知与 Agent 接入共同构成目录维护、团队反馈与能力分发的产品闭环。</p>
+    </section>
+  </main>
+</body>
+</html>
