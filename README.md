@@ -3,7 +3,10 @@
 [![Node.js](https://img.shields.io/badge/Node.js-%3E%3D22-339933?logo=node.js&logoColor=white)](https://nodejs.org/)
 [![TypeScript](https://img.shields.io/badge/TypeScript-5.x-3178C6?logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
 [![Vue 3](https://img.shields.io/badge/Vue-3.5-4FC08D?logo=vuedotjs&logoColor=white)](https://vuejs.org/)
+[![Live Demo](https://img.shields.io/badge/Demo-GitHub%20Pages-0071e3)](https://gzg1023.github.io/omphalos/)
 [![License](https://img.shields.io/badge/License-Apache%202.0-blue.svg)](LICENSE)
+
+> **在线体验**：[https://gzg1023.github.io/omphalos/](https://gzg1023.github.io/omphalos/)（纯前端静态演示站，内置示例 Skill、审批流与调用统计）
 
 面向企业内部的轻量级 AI 能力中枢平台。基于单机零外部数据库依赖架构（Node.js + SQLite WAL），以统一账号、阶梯分级与个人 Token 中间层为底座，集中承载企业内部 AI 资产治理与标准协议分发。
 
@@ -14,12 +17,9 @@
 ## 目录
 
 - [功能特性](#功能特性)
-- [界面预览](#界面预览)
 - [平台模块](#平台模块)
 - [架构与流程](#架构与流程)
 - [快速开始](#快速开始)
-- [MCP 接入指南](#mcp-接入指南)
-- [项目结构](#项目结构)
 - [部署与安全](#部署与安全)
 - [许可证](#许可证)
 
@@ -34,18 +34,6 @@
 - **创作者工作台**：具备提交权限的成员可在「我的 Skill」中统一查看维护中的 Skill、审批状态、历史审批记录与驳回原因，并随时发起新版本迭代。
 - **多 Agent 开箱接入**：提供 Claude Code、Codex、WorkBuddy 及通用 Prompt 一键复制配置，MCP `get_skill` 调用自动计入使用次数。
 - **中英文双语界面**：前端内置 `zh-CN` / `en` 实时切换，偏好自动持久化。
-
----
-
-## 界面预览
-
-### Skill 目录首页
-
-![SkillHub 目录首页](docs/assets/catalog-preview.jpg)
-
-### Skill 详情与在线文档
-
-![SkillHub 详情页](docs/assets/skill-detail-preview.png)
 
 ---
 
@@ -110,74 +98,6 @@ pnpm typecheck
 
 # 运行单元测试与安全边界集成测试
 pnpm test
-```
-
----
-
-## MCP 接入指南
-
-SkillHub 在 `/mcp` 提供无状态 **Streamable HTTP MCP** 接口，通过 `Authorization: Bearer <token>` 鉴权。登录用户可在右上角 **账号与 Token**（`/settings`）或首页 **一句话接入 Agent** 中直接获取个人 Token 与配置模板。
-
-### 可用 MCP Tools
-
-| Tool | 参数 | 说明 |
-| --- | --- | --- |
-| `get_skill` | `{ key, version? }` | 读取 `SKILL.md`、完整文件清单与 `packageUrl`（成功调用计入使用次数） |
-| `read_skill_file` | `{ key, file_path, version? }` | 按相对路径读取包内文本资源（路径穿越防护，单文件上限 256 KB） |
-| `search_skills` | `{ query?, limit? }` | 检索当前账号有权限访问的已审批 Skill（默认上限 20 条） |
-
-### Claude Code
-
-```bash
-claude mcp add --transport http --scope user skillhub http://127.0.0.1:4310/mcp \
-  --header "Authorization: Bearer <YOUR_TOKEN>"
-```
-
-### Codex（`~/.codex/config.toml`）
-
-```toml
-[mcp_servers.skillhub]
-url = "http://127.0.0.1:4310/mcp"
-http_headers = { Authorization = "Bearer <YOUR_TOKEN>" }
-```
-
-### 腾讯 WorkBuddy（`~/.workbuddy/mcp.json`）
-
-```json
-{
-  "mcpServers": {
-    "skillhub": {
-      "type": "http",
-      "url": "http://127.0.0.1:4310/mcp",
-      "headers": {
-        "Authorization": "Bearer <YOUR_TOKEN>"
-      }
-    }
-  }
-}
-```
-
----
-
-## 项目结构
-
-```text
-omphalos/
-├── packages/
-│   └── contracts/                  # 共享 TypeScript 契约（Skill、版本、分级、身份与 Token）
-├── apps/
-│   ├── control-plane/              # Node 22 + Hono 控制面服务、MCP Server 与静态资源托管
-│   │   └── src/
-│   │       ├── server.ts           # HTTP API、鉴权中间件与 Streamable HTTP /mcp
-│   │       ├── migrations/         # SQLite Schema Migrations
-│   │       └── modules/
-│   │           ├── auth/           # 账号、scrypt 密码、Session 与分级规则
-│   │           ├── identity/       # IdentityBroker：统一 Token 与多系统凭证绑定
-│   │           ├── skill/          # SkillHub：目录、包校验、Diff、按需解压与存储
-│   │           └── mcp/            # 外部 MCP Hub 适配接口定义
-│   └── web/                        # Vue 3 + Vite + TypeScript + shadcn-vue 前端（含 zh-CN / en）
-└── docs/
-    └── assets/                     # 架构图与流程图 SVG
 ```
 
 ---

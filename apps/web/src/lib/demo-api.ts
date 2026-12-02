@@ -315,11 +315,11 @@ if __name__ == "__main__":
 };
 
 let demoUsageEvents: UsageEventView[] = [
-  { id: 'ev-1', createdAt: nowIso(4), durationMs: 14, kind: 'mcp_search', toolName: 'search_skills', accountId: 'demo-admin', accountName: '管理员', username: 'admin', skillKey: null, version: null, status: 'ok', detail: 'total=6' },
-  { id: 'ev-2', createdAt: nowIso(8), durationMs: 22, kind: 'mcp_get_skill', toolName: 'get_skill', accountId: 'u-1', accountName: '张敏', username: 'alice', skillKey: 'webapp-testing', version: '1.0.1', status: 'ok', detail: null },
-  { id: 'ev-3', createdAt: nowIso(15), durationMs: 9, kind: 'mcp_read_file', toolName: 'read_skill_file', accountId: 'u-1', accountName: '张敏', username: 'alice', skillKey: 'webapp-testing', version: '1.0.1', status: 'ok', detail: 'scripts/with_server.py' },
-  { id: 'ev-4', createdAt: nowIso(32), durationMs: 41, kind: 'download', toolName: 'download_package', accountId: 'u-2', accountName: '李浩', username: 'bob', skillKey: 'figma-to-production', version: '1.2.0', status: 'ok', detail: null },
-  { id: 'ev-5', createdAt: nowIso(75), durationMs: 18, kind: 'mcp_get_skill', toolName: 'get_skill', accountId: 'demo-admin', accountName: '管理员', username: 'admin', skillKey: 'visual-learning', version: '1.0.1', status: 'ok', detail: null },
+  { id: 'ev-1', createdAt: nowIso(4), durationMs: 14, payloadBytes: 2480, clientName: 'WorkBuddy', kind: 'mcp_search', toolName: 'search_skills', accountId: 'demo-admin', accountName: '管理员', username: 'admin', skillKey: null, version: null, status: 'ok', detail: 'limit=50, total=6' },
+  { id: 'ev-2', createdAt: nowIso(8), durationMs: 22, payloadBytes: 4120, clientName: 'Claude Code', kind: 'mcp_get_skill', toolName: 'get_skill', accountId: 'u-1', accountName: '张敏', username: 'alice', skillKey: 'webapp-testing', version: '1.0.1', status: 'ok', detail: null },
+  { id: 'ev-3', createdAt: nowIso(15), durationMs: 9, payloadBytes: 680, clientName: 'Claude Code', kind: 'mcp_read_file', toolName: 'read_skill_file', accountId: 'u-1', accountName: '张敏', username: 'alice', skillKey: 'webapp-testing', version: '1.0.1', status: 'ok', detail: 'scripts/with_server.py' },
+  { id: 'ev-4', createdAt: nowIso(32), durationMs: 41, payloadBytes: 18432, clientName: 'Browser', kind: 'download', toolName: 'download_package', accountId: 'u-2', accountName: '李浩', username: 'bob', skillKey: 'figma-to-production', version: '1.2.0', status: 'ok', detail: null },
+  { id: 'ev-5', createdAt: nowIso(75), durationMs: 18, payloadBytes: 3890, clientName: 'Codex', kind: 'mcp_get_skill', toolName: 'get_skill', accountId: 'demo-admin', accountName: '管理员', username: 'admin', skillKey: 'visual-learning', version: '1.0.1', status: 'ok', detail: null },
 ];
 
 const getFiles = (key: string): DemoPackageFile[] =>
@@ -601,8 +601,16 @@ export const demoApi = {
         totalCalls: 237,
         calls24h: 48,
         calls7d: 184,
+        errorCalls: 2,
         avgDurationMs: 19,
+        p95DurationMs: 41,
         lastCalledAt: demoUsageEvents[0]?.createdAt ?? null,
+        byKind: {
+          mcp_search: 82,
+          mcp_get_skill: 94,
+          mcp_read_file: 37,
+          download: 24,
+        },
         topSkills: [
           { skillKey: 'webapp-testing', calls: 64, lastCalledAt: nowIso(8) },
           { skillKey: 'figma-to-production', calls: 53, lastCalledAt: nowIso(32) },

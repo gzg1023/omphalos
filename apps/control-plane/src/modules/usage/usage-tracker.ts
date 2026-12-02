@@ -9,11 +9,14 @@ import type {
   UsageTopSkillView,
 } from '@omphalos/contracts';
 import { usageEventsMigration } from '../../migrations/013_usage_events.js';
+import { usageDetailsMigration } from '../../migrations/014_usage_details.js';
 
 export interface RecordUsageInput {
   kind: UsageEventKind;
   toolName: string;
   durationMs: number;
+  payloadBytes?: number;
+  clientName?: string;
   accountId?: string | null;
   accountName?: string;
   username?: string;
@@ -35,6 +38,8 @@ interface UsageRow {
   id: string;
   created_at: string;
   duration_ms: number;
+  payload_bytes: number;
+  client_name: string;
   kind: UsageEventKind;
   tool_name: string;
   account_id: string | null;
@@ -44,6 +49,19 @@ interface UsageRow {
   version: string | null;
   status: UsageEventStatus;
   detail: string | null;
+}
+
+export function detectClientName(userAgent?: string): string {
+  const ua = (userAgent ?? '').trim();
+  if (!ua) return '';
+  const lower = ua.toLowerCase();
+  if (lower.includes('workbuddy')) return 'WorkBuddy';
+  if (lower.includes('codex')) return 'Codex';
+  if (lower.includes('claude')) return 'Claude Code';
+  if (lower.includes('curl/')) return 'curl';
+  if (lower.includes('node')) return 'Node';
+  if (lower.includes('mozilla/')) return 'Browser';
+  return ua.split(/[\s/]+/)[0]?.slice(0, 32) ?? '';
 }
 
 export class UsageTracker {
@@ -63,17 +81,24 @@ export class UsageTracker {
       this.db.exec(usageEventsMigration);
       this.db.prepare('INSERT INTO schema_migrations(version,applied_at) VALUES(?,?)').run('013_usage_events', new Date().toISOString());
     }
+    const detailsExists = this.db.prepare('SELECT 1 FROM schema_migrations WHERE version=?').get('014_usage_details');
+    if (!detailsExists) {
+      this.db.exec(usageDetailsMigration);
+      this.db.prepare('INSERT INTO schema_migrations(version,applied_at) VALUES(?,?)').run('014_usage_details', new Date().toISOString());
+    }
   }
 
   record(input: RecordUsageInput): void {
     try {
       this.db.prepare(
-        `INSERT INTO usage_events(id, created_at, duration_ms, kind, tool_name, account_id, account_name, username, skill_key, version, status, detail)
-         VALUES(?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+        `INSERT INTO usage_events(id, created_at, duration_ms, payload_bytes, client_name, kind, tool_name, account_id, account_name, username, skill_key, version, status, detail)
+         VALUES(?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
       ).run(
         randomUUID(),
         new Date().toISOString(),
         Math.max(0, Math.round(input.durationMs)),
+        Math.max(0, Math.round(input.payloadBytes ?? 0)),
+        input.clientName ?? '',
         input.kind,
         input.toolName,
         input.accountId ?? null,
@@ -101,6 +126,7 @@ export class UsageTracker {
          COUNT(*) AS totalCalls,
          SUM(CASE WHEN created_at >= ? THEN 1 ELSE 0 END) AS calls24h,
          SUM(CASE WHEN created_at >= ? THEN 1 ELSE 0 END) AS calls7d,
+         SUM(CASE WHEN status = 'error' THEN 1 ELSE 0 END) AS errorCalls,
          COALESCE(ROUND(AVG(duration_ms)), 0) AS avgDurationMs,
          MAX(created_at) AS lastCalledAt
        FROM usage_events`,
@@ -108,9 +134,30 @@ export class UsageTracker {
       totalCalls: number;
       calls24h: number | null;
       calls7d: number | null;
+      errorCalls: number | null;
       avgDurationMs: number;
       lastCalledAt: string | null;
     };
+
+    const recentDurations = (this.db.prepare(
+      'SELECT duration_ms FROM usage_events ORDER BY created_at DESC LIMIT 500',
+    ).all() as Array<{ duration_ms: number }>).map((r) => r.duration_ms).sort((a, b) => a - b);
+    const p95DurationMs = recentDurations.length
+      ? recentDurations[Math.min(recentDurations.length - 1, Math.floor(recentDurations.length * 0.95))]!
+      : 0;
+
+    const kindRows = this.db.prepare(
+      'SELECT kind, COUNT(*) AS cnt FROM usage_events GROUP BY kind',
+    ).all() as Array<{ kind: UsageEventKind; cnt: number }>;
+    const byKind: Record<UsageEventKind, number> = {
+      mcp_search: 0,
+      mcp_get_skill: 0,
+      mcp_read_file: 0,
+      download: 0,
+    };
+    for (const row of kindRows) {
+      if (row.kind in byKind) byKind[row.kind] = Number(row.cnt);
+    }
 
     const topSkills = (this.db.prepare(
       `SELECT skill_key AS skillKey, COUNT(*) AS calls, MAX(created_at) AS lastCalledAt
@@ -152,7 +199,7 @@ export class UsageTracker {
 
     const countRow = this.db.prepare(`SELECT COUNT(*) AS total FROM usage_events ${whereClause}`).get(...params) as { total: number };
     const rows = this.db.prepare(
-      `SELECT id, created_at, duration_ms, kind, tool_name, account_id, account_name, username, skill_key, version, status, detail
+      `SELECT id, created_at, duration_ms, payload_bytes, client_name, kind, tool_name, account_id, account_name, username, skill_key, version, status, detail
        FROM usage_events
        ${whereClause}
        ORDER BY created_at DESC
@@ -163,6 +210,8 @@ export class UsageTracker {
       id: row.id,
       createdAt: row.created_at,
       durationMs: row.duration_ms,
+      payloadBytes: row.payload_bytes,
+      clientName: row.client_name,
       kind: row.kind,
       toolName: row.tool_name,
       accountId: row.account_id,
@@ -179,8 +228,11 @@ export class UsageTracker {
         totalCalls: Number(agg.totalCalls ?? 0),
         calls24h: Number(agg.calls24h ?? 0),
         calls7d: Number(agg.calls7d ?? 0),
+        errorCalls: Number(agg.errorCalls ?? 0),
         avgDurationMs: Number(agg.avgDurationMs ?? 0),
+        p95DurationMs,
         lastCalledAt: agg.lastCalledAt ?? null,
+        byKind,
         topSkills: topSkills as UsageTopSkillView[],
         topAccounts,
       },

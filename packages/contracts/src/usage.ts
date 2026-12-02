@@ -5,6 +5,8 @@ export interface UsageEventView {
   id: string;
   createdAt: string;
   durationMs: number;
+  payloadBytes: number;
+  clientName: string;
   kind: UsageEventKind;
   toolName: string;
   accountId: string | null;
@@ -34,8 +36,11 @@ export interface UsageSummaryView {
   totalCalls: number;
   calls24h: number;
   calls7d: number;
+  errorCalls: number;
   avgDurationMs: number;
+  p95DurationMs: number;
   lastCalledAt: string | null;
+  byKind: Record<UsageEventKind, number>;
   topSkills: UsageTopSkillView[];
   topAccounts: UsageTopAccountView[];
 }

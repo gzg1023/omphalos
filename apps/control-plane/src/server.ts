@@ -14,7 +14,7 @@ import { groupSkillDirectoryEntries } from './modules/skill/directory-import.js'
 import { DomainError, SkillService } from './modules/skill/service.js';
 import { AuthService } from './modules/auth/auth-service.js';
 import { extractBearerToken, IdentityBroker } from './modules/identity/identity-broker.js';
-import { UsageTracker } from './modules/usage/usage-tracker.js';
+import { detectClientName, UsageTracker } from './modules/usage/usage-tracker.js';
 import type { AccessLevel, Principal, SkillMinLevel, SkillSource, TokenScope, UsageEventKind } from '@omphalos/contracts';
 
 const storageRoot = path.resolve(process.env.OMPHALOS_DATA_DIR ?? fileURLToPath(new URL('../../../.omphalos', import.meta.url)));
@@ -692,6 +692,7 @@ app.get('/api/download/:key', (c) => {
   const key = c.req.param('key');
   const requestedVersion = c.req.query('version');
   const actor = resolvePrincipal(c, { allowToken: true, requiredScope: 'skillhub:read' });
+  const clientName = detectClientName(c.req.header('user-agent'));
   try {
     requireSkillAccess(c, key);
     const result = service.download(key, requestedVersion);
@@ -699,6 +700,8 @@ app.get('/api/download/:key', (c) => {
       kind: 'download',
       toolName: 'download_package',
       durationMs: Date.now() - startedAt,
+      payloadBytes: result.bytes.byteLength,
+      clientName,
       accountId: actor?.userId ?? null,
       accountName: actor?.name ?? '',
       username: actor?.username ?? '',
@@ -717,6 +720,7 @@ app.get('/api/download/:key', (c) => {
       kind: 'download',
       toolName: 'download_package',
       durationMs: Date.now() - startedAt,
+      clientName,
       accountId: actor?.userId ?? null,
       accountName: actor?.name ?? '',
       username: actor?.username ?? '',
@@ -755,6 +759,7 @@ app.all('/mcp', async (c) => {
     return { ok: true, skill, resolved };
   };
   const baseUrl = publicBaseUrl(c);
+  const clientName = detectClientName(c.req.header('user-agent'));
   const mcp = new McpServer({ name: 'skillhub', version: '0.2.0' });
   mcp.registerTool('get_skill', {
     description: '读取指定 Skill 的 SKILL.md、包内文件清单与完整 ZIP 下载地址；不指定版本时读取最新审批通过版本。',
@@ -767,6 +772,7 @@ app.all('/mcp', async (c) => {
         kind: 'mcp_get_skill',
         toolName: 'get_skill',
         durationMs: Date.now() - startedAt,
+        clientName,
         accountId: principal.userId,
         accountName: principal.name,
         username: principal.username,
@@ -782,17 +788,6 @@ app.all('/mcp', async (c) => {
       const content = service.readPackageFile(key, resolved, 'SKILL.md');
       const files = service.listPackageFiles(key, resolved);
       service.recordDownload(key);
-      usage.record({
-        kind: 'mcp_get_skill',
-        toolName: 'get_skill',
-        durationMs: Date.now() - startedAt,
-        accountId: principal.userId,
-        accountName: principal.name,
-        username: principal.username,
-        skillKey: key,
-        version: resolved,
-        status: 'ok',
-      });
       const packageUrl = `${baseUrl}/api/download/${encodeURIComponent(key)}?version=${encodeURIComponent(resolved)}`;
       const hasScriptsOrAssets = files.some((file) => file.path !== 'SKILL.md' && (file.path.startsWith('scripts/') || !file.previewable));
       const payload: Record<string, unknown> = {
@@ -809,13 +804,28 @@ app.all('/mcp', async (c) => {
       if (hasScriptsOrAssets) {
         payload.installHint = '此 Skill 包含脚本或非文本资源；若需在本地执行，请使用同一个 Bearer Token 从 packageUrl 下载完整 ZIP 并解压到工作目录或 skills 目录。';
       }
-      return { content: [{ type: 'text', text: JSON.stringify(payload) }] };
+      const text = JSON.stringify(payload);
+      usage.record({
+        kind: 'mcp_get_skill',
+        toolName: 'get_skill',
+        durationMs: Date.now() - startedAt,
+        payloadBytes: Buffer.byteLength(text, 'utf8'),
+        clientName,
+        accountId: principal.userId,
+        accountName: principal.name,
+        username: principal.username,
+        skillKey: key,
+        version: resolved,
+        status: 'ok',
+      });
+      return { content: [{ type: 'text', text }] };
     } catch (error) {
       const message = error instanceof Error ? error.message : '读取 Skill 失败。';
       usage.record({
         kind: 'mcp_get_skill',
         toolName: 'get_skill',
         durationMs: Date.now() - startedAt,
+        clientName,
         accountId: principal.userId,
         accountName: principal.name,
         username: principal.username,
@@ -838,6 +848,7 @@ app.all('/mcp', async (c) => {
         kind: 'mcp_read_file',
         toolName: 'read_skill_file',
         durationMs: Date.now() - startedAt,
+        clientName,
         accountId: principal.userId,
         accountName: principal.name,
         username: principal.username,
@@ -854,6 +865,8 @@ app.all('/mcp', async (c) => {
         kind: 'mcp_read_file',
         toolName: 'read_skill_file',
         durationMs: Date.now() - startedAt,
+        payloadBytes: Buffer.byteLength(content, 'utf8'),
+        clientName,
         accountId: principal.userId,
         accountName: principal.name,
         username: principal.username,
@@ -869,6 +882,7 @@ app.all('/mcp', async (c) => {
         kind: 'mcp_read_file',
         toolName: 'read_skill_file',
         durationMs: Date.now() - startedAt,
+        clientName,
         accountId: principal.userId,
         accountName: principal.name,
         username: principal.username,
@@ -909,29 +923,27 @@ app.all('/mcp', async (c) => {
       source,
       version: defaultVersion,
     }));
+    const text = JSON.stringify({
+      total: matched.length,
+      offset: start,
+      limit: cap,
+      hasMore: start + items.length < matched.length,
+      collections,
+      items,
+    });
     usage.record({
       kind: 'mcp_search',
       toolName: 'search_skills',
       durationMs: Date.now() - startedAt,
+      payloadBytes: Buffer.byteLength(text, 'utf8'),
+      clientName,
       accountId: principal.userId,
       accountName: principal.name,
       username: principal.username,
       status: 'ok',
-      detail: [query ? `q=${query}` : '', colFilter ? `collection=${colFilter}` : '', `total=${matched.length}`].filter(Boolean).join(', '),
+      detail: [query ? `q=${query}` : '', colFilter ? `collection=${colFilter}` : '', `limit=${cap}`, `total=${matched.length}`].filter(Boolean).join(', '),
     });
-    return {
-      content: [{
-        type: 'text',
-        text: JSON.stringify({
-          total: matched.length,
-          offset: start,
-          limit: cap,
-          hasMore: start + items.length < matched.length,
-          collections,
-          items,
-        }),
-      }],
-    };
+    return { content: [{ type: 'text', text }] };
   });
   const transport = new WebStandardStreamableHTTPServerTransport({ sessionIdGenerator: undefined });
   await mcp.connect(transport);
@@ -950,6 +962,7 @@ app.get('/settings', sendIndex);
 app.get('/admin', sendIndex);
 app.get('/admin/reviews', sendIndex);
 app.get('/admin/accounts', sendIndex);
+app.get('/admin/usage', sendIndex);
 app.get('/admin/storage', sendIndex);
 app.get('/submit', sendIndex);
 app.get('/login', (c) => c.redirect('/'));

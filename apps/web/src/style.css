@@ -1015,7 +1015,10 @@ button.tag-choice:hover, button.tag-choice.selected { border-color: #a9c6f5 !imp
 .approve-version-picker { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
 .admin-pagination { margin-top: 20px; padding: 0 4px; border-top: 0; }
 .usage-page { display: grid; gap: 24px; }
-.usage-summary-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 16px; }
+.usage-summary-grid { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 16px; }
+.usage-kind-strip { display: flex; flex-wrap: wrap; gap: 16px; font-size: 13px; color: #6a6a6a; }
+.usage-kind-strip strong { color: #181818; font-weight: 600; font-variant-numeric: tabular-nums; margin-left: 4px; }
+.usage-client-pill { display: inline-flex; align-items: center; margin-left: 6px; padding: 1px 7px; border-radius: 999px; background: #f2f4f7; color: #48484a; font-size: 11px; font-weight: 500; }
 .usage-stat-card { display: grid; gap: 8px; padding: 18px 20px; border: 1px solid #e5e5e7; border-radius: 14px; background: #ffffff; }
 .usage-stat-label { font-size: 13px; color: #6a6a6a; font-weight: 500; }
 .usage-stat-value { font-size: 24px; font-weight: 650; color: #181818; font-variant-numeric: tabular-nums; letter-spacing: -0.02em; }

@@ -4,7 +4,8 @@ import { RefreshCw, Search } from 'lucide-vue-next';
 import type { UsageEventKind, UsageStatsResponse } from '@omphalos/contracts';
 import { api } from './api';
 import { formatDateTime } from './lib/date';
-import { displayActorName, t } from './lib/i18n';
+import { formatFileSize } from './lib/file-tree';
+import { displayActorName, locale, t } from './lib/i18n';
 import Button from './components/ui/Button.vue';
 import Input from './components/ui/Input.vue';
 import PaginationBar from './components/ui/PaginationBar.vue';
@@ -32,6 +33,23 @@ function kindLabel(kind: UsageEventKind): string {
   if (kind === 'mcp_get_skill') return t('usage.kindGetSkill');
   if (kind === 'mcp_read_file') return t('usage.kindReadFile');
   return t('usage.kindDownload');
+}
+
+function formatSearchDetail(detail: string | null): string {
+  if (!detail) return '—';
+  const qMatch = detail.match(/(?:^|, )q=([^,]+)/);
+  const totalMatch = detail.match(/(?:^|, )total=(\d+)/);
+  if (!qMatch && !totalMatch) return detail;
+  if (locale.value === 'en') {
+    const parts: string[] = [];
+    if (qMatch) parts.push(`"${qMatch[1]}"`);
+    if (totalMatch) parts.push(`${totalMatch[1]} results`);
+    return parts.join(' · ');
+  }
+  const parts: string[] = [];
+  if (qMatch) parts.push(`关键词「${qMatch[1]}」`);
+  if (totalMatch) parts.push(`命中 ${totalMatch[1]} 条`);
+  return parts.join(' · ');
 }
 
 async function loadUsage(): Promise<void> {
@@ -98,12 +116,23 @@ onMounted(() => {
         </div>
         <div class="usage-stat-card">
           <span class="usage-stat-label">{{ t('usage.avgDuration') }}</span>
-          <strong class="usage-stat-value">{{ data.summary.avgDurationMs }} ms</strong>
+          <strong class="usage-stat-value">{{ data.summary.avgDurationMs }} / {{ data.summary.p95DurationMs }} ms</strong>
+        </div>
+        <div class="usage-stat-card">
+          <span class="usage-stat-label">{{ t('usage.errorCalls') }}</span>
+          <strong class="usage-stat-value">{{ data.summary.errorCalls.toLocaleString() }}</strong>
         </div>
         <div class="usage-stat-card">
           <span class="usage-stat-label">{{ t('usage.lastCalled') }}</span>
           <strong class="usage-stat-value usage-stat-time">{{ data.summary.lastCalledAt ? formatDateTime(data.summary.lastCalledAt) : '—' }}</strong>
         </div>
+      </div>
+
+      <div class="usage-kind-strip">
+        <span>{{ t('usage.kindSearch') }} <strong>{{ data.summary.byKind.mcp_search }}</strong></span>
+        <span>{{ t('usage.kindGetSkill') }} <strong>{{ data.summary.byKind.mcp_get_skill }}</strong></span>
+        <span>{{ t('usage.kindReadFile') }} <strong>{{ data.summary.byKind.mcp_read_file }}</strong></span>
+        <span>{{ t('usage.kindDownload') }} <strong>{{ data.summary.byKind.download }}</strong></span>
       </div>
 
       <div v-if="data.summary.topSkills.length || data.summary.topAccounts.length" class="usage-ranks-grid">
@@ -163,6 +192,7 @@ onMounted(() => {
                 <td>
                   <span>{{ event.accountId ? displayActorName(event.accountName) : t('usage.anonymous') }}</span>
                   <code v-if="event.username" class="usage-username">{{ event.username }}</code>
+                  <span v-if="event.clientName" class="usage-client-pill">{{ event.clientName }}</span>
                 </td>
                 <td>{{ kindLabel(event.kind) }}</td>
                 <td>
@@ -170,9 +200,11 @@ onMounted(() => {
                     <code>{{ event.skillKey }}</code>
                     <span v-if="event.version" class="usage-ver">v{{ event.version }}</span>
                   </template>
-                  <span v-else class="hint">{{ event.detail || '—' }}</span>
+                  <span v-else class="hint">{{ formatSearchDetail(event.detail) }}</span>
                 </td>
-                <td class="mono">{{ event.durationMs }} ms</td>
+                <td class="mono">
+                  {{ event.durationMs }} ms<span v-if="event.payloadBytes > 0" class="usage-ver">· {{ formatFileSize(event.payloadBytes) }}</span>
+                </td>
                 <td>
                   <span class="approval-chip" :class="event.status === 'ok' ? 'approved' : 'rejected'">
                     {{ event.status === 'ok' ? t('usage.statusOk') : t('usage.statusError') }}
