@@ -1,4 +1,4 @@
-import { createRouter, createWebHistory } from 'vue-router';
+import { createRouter, createWebHashHistory, createWebHistory } from 'vue-router';
 import CatalogView from './CatalogView.vue';
 import AdminView from './AdminView.vue';
 import PendingReviewsView from './PendingReviewsView.vue';
@@ -14,7 +14,7 @@ import VersionEditorView from './VersionEditorView.vue';
 import { adminProfile, catalogScrollY, openLoginModal, refreshAuth } from './store';
 
 export const router = createRouter({
-  history: createWebHistory(),
+  history: import.meta.env.VITE_DEMO_MODE === 'true' ? createWebHashHistory() : createWebHistory(),
   scrollBehavior(to, _from, savedPosition) {
     if (to.name === 'home') {
       if (savedPosition) return savedPosition;

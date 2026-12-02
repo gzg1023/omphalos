@@ -1,4 +1,5 @@
 import type { AccessLevel, AccessLevelRule, PendingVersionReview, PersonalTokenView, ServiceBindingSummary, Skill, SkillMinLevel, SkillSource, SkillView, UsageEventKind, UsageStatsResponse, VersionDiffResult, VersionView } from '@omphalos/contracts';
+import { demoApi } from './lib/demo-api';
 
 export interface AdminProfile { id: string; username: string; name: string; role: 'admin' | 'member'; accessLevel: AccessLevel; accessLevelName: string; canSubmit: boolean }
 export interface AccountSummary { id: string; username: string; name: string; role: 'member'; accessLevel: AccessLevel; accessLevelName: string; canSubmit: boolean; createdAt: string }
@@ -17,7 +18,7 @@ async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
 
 const skillPath = (key: string): string => `/api/admin/skills/${encodeURIComponent(key)}`;
 
-export const api = {
+const liveApi = {
   authStatus: (): Promise<{ setupRequired: boolean; profile: AdminProfile | null }> => request('/api/auth/status'),
   setupAdmin: (name: string, password: string): Promise<{ profile: AdminProfile }> => request('/api/auth/setup', { method: 'POST', body: JSON.stringify({ name, password }) }),
   login: (username: string, password: string): Promise<{ profile: AdminProfile }> => request('/api/auth/login', { method: 'POST', body: JSON.stringify({ username, password }) }),
@@ -179,6 +180,8 @@ export const api = {
     return request(`/api/admin/usage${suffix ? `?${suffix}` : ''}`);
   },
 };
+
+export const api: typeof liveApi = import.meta.env.VITE_DEMO_MODE === 'true' ? demoApi : liveApi;
 
 export function toBase64(text: string): string {
   const bytes = new TextEncoder().encode(text);

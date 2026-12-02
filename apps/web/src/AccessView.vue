@@ -140,6 +140,11 @@ async function testMcp(): Promise<void> {
   if (!tokenInfo.value) return;
   mcpBusy.value = true;
   mcpStatus.value = null;
+  if (import.meta.env.VITE_DEMO_MODE === 'true') {
+    mcpStatus.value = { ok: true, text: t('settings.testOk', { server: 'skillhub-demo 0.2.0' }) };
+    mcpBusy.value = false;
+    return;
+  }
   try {
     const response = await fetch(mcpEndpoint.value, {
       method: 'POST',
