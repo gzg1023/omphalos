@@ -19,6 +19,7 @@ const error = ref('');
 const page = ref(1);
 const kindFilter = ref<'all' | UsageEventKind>('all');
 const skillQuery = ref('');
+const eventsSection = ref<HTMLElement | null>(null);
 
 const kindOptions = computed(() => [
   { value: 'all', label: t('usage.filterKindAll') },
@@ -105,34 +106,23 @@ onMounted(() => {
         <div class="usage-stat-card">
           <span class="usage-stat-label">{{ t('usage.totalCalls') }}</span>
           <strong class="usage-stat-value">{{ data.summary.totalCalls.toLocaleString() }}</strong>
-        </div>
-        <div class="usage-stat-card">
-          <span class="usage-stat-label">{{ t('usage.calls24h') }}</span>
-          <strong class="usage-stat-value">{{ data.summary.calls24h.toLocaleString() }}</strong>
-        </div>
-        <div class="usage-stat-card">
-          <span class="usage-stat-label">{{ t('usage.calls7d') }}</span>
-          <strong class="usage-stat-value">{{ data.summary.calls7d.toLocaleString() }}</strong>
+          <span class="usage-stat-sub">{{ t('usage.calls24h') }} {{ data.summary.calls24h.toLocaleString() }} · {{ t('usage.calls7d') }} {{ data.summary.calls7d.toLocaleString() }}</span>
         </div>
         <div class="usage-stat-card">
           <span class="usage-stat-label">{{ t('usage.avgDuration') }}</span>
-          <strong class="usage-stat-value">{{ data.summary.avgDurationMs }} / {{ data.summary.p95DurationMs }} ms</strong>
-        </div>
-        <div class="usage-stat-card">
-          <span class="usage-stat-label">{{ t('usage.errorCalls') }}</span>
-          <strong class="usage-stat-value">{{ data.summary.errorCalls.toLocaleString() }}</strong>
+          <strong class="usage-stat-value">{{ data.summary.avgDurationMs }} <small>ms</small></strong>
+          <span class="usage-stat-sub">P95 {{ data.summary.p95DurationMs }} ms · {{ t('usage.errorCalls') }} {{ data.summary.errorCalls }}</span>
         </div>
         <div class="usage-stat-card">
           <span class="usage-stat-label">{{ t('usage.lastCalled') }}</span>
           <strong class="usage-stat-value usage-stat-time">{{ data.summary.lastCalledAt ? formatDateTime(data.summary.lastCalledAt) : '—' }}</strong>
+          <span class="usage-stat-sub">{{ t('usage.kindSearch') }} {{ data.summary.byKind.mcp_search }} · {{ t('usage.kindGetSkill') }} {{ data.summary.byKind.mcp_get_skill }}</span>
         </div>
-      </div>
-
-      <div class="usage-kind-strip">
-        <span>{{ t('usage.kindSearch') }} <strong>{{ data.summary.byKind.mcp_search }}</strong></span>
-        <span>{{ t('usage.kindGetSkill') }} <strong>{{ data.summary.byKind.mcp_get_skill }}</strong></span>
-        <span>{{ t('usage.kindReadFile') }} <strong>{{ data.summary.byKind.mcp_read_file }}</strong></span>
-        <span>{{ t('usage.kindDownload') }} <strong>{{ data.summary.byKind.download }}</strong></span>
+        <div class="usage-stat-card">
+          <span class="usage-stat-label">{{ t('usage.kindReadFile') }} / {{ t('usage.kindDownload') }}</span>
+          <strong class="usage-stat-value">{{ (data.summary.byKind.mcp_read_file + data.summary.byKind.download).toLocaleString() }}</strong>
+          <span class="usage-stat-sub">{{ t('usage.kindReadFile') }} {{ data.summary.byKind.mcp_read_file }} · {{ t('usage.kindDownload') }} {{ data.summary.byKind.download }}</span>
+        </div>
       </div>
 
       <div v-if="data.summary.topSkills.length || data.summary.topAccounts.length" class="usage-ranks-grid">
@@ -141,7 +131,7 @@ onMounted(() => {
           <ul class="usage-rank-list">
             <li v-for="item in data.summary.topSkills" :key="item.skillKey">
               <code>{{ item.skillKey }}</code>
-              <span>{{ item.calls }} · {{ formatDateTime(item.lastCalledAt) }}</span>
+              <span><strong>{{ item.calls }}</strong> · {{ formatDateTime(item.lastCalledAt) }}</span>
             </li>
           </ul>
         </div>
@@ -149,16 +139,20 @@ onMounted(() => {
           <h2>{{ t('usage.topAccounts') }}</h2>
           <ul class="usage-rank-list">
             <li v-for="item in data.summary.topAccounts" :key="item.accountId || item.accountName">
-              <strong>{{ item.accountId ? displayActorName(item.accountName) : t('usage.anonymous') }}</strong>
-              <span>{{ item.calls }} · {{ formatDateTime(item.lastCalledAt) }}</span>
+              <strong class="usage-rank-name">{{ item.accountId ? displayActorName(item.accountName) : t('usage.anonymous') }}</strong>
+              <span><strong>{{ item.calls }}</strong> · {{ formatDateTime(item.lastCalledAt) }}</span>
             </li>
           </ul>
         </div>
       </div>
 
-      <section class="usage-events-section">
-        <div class="skill-table-toolbar">
-          <div class="skill-list-filters">
+      <section ref="eventsSection" class="usage-events-section">
+        <div class="usage-events-header">
+          <div class="usage-events-title">
+            <h2>{{ t('usage.recentEvents') }}</h2>
+            <span class="usage-events-count">{{ data.totalEvents }}</span>
+          </div>
+          <div class="usage-events-filters">
             <div class="usage-kind-select">
               <Select v-model="kindFilter" :options="kindOptions" />
             </div>
@@ -167,14 +161,10 @@ onMounted(() => {
               <Input v-model="skillQuery" :placeholder="t('usage.searchSkillPlaceholder')" />
             </div>
           </div>
-          <div class="skill-table-count">
-            <h2>{{ t('usage.recentEvents') }}</h2>
-            <span>{{ data.totalEvents }}</span>
-          </div>
         </div>
 
         <div v-if="!data.events.length" class="empty">{{ t('usage.empty') }}</div>
-        <div v-else class="table-scroll">
+        <div v-else class="usage-table-wrap">
           <table class="accounts-table usage-table">
             <thead>
               <tr>
@@ -222,6 +212,7 @@ onMounted(() => {
           :page-size="PAGE_SIZE"
           :unit="t('usage.unitEvent')"
           :aria-label="t('usage.title')"
+          :scroll-target="eventsSection"
         />
       </section>
     </template>

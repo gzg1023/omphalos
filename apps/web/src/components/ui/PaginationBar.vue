@@ -9,9 +9,11 @@ const props = withDefaults(defineProps<{
   pageSize: number;
   unit?: string;
   ariaLabel?: string;
+  scrollTarget?: HTMLElement | null;
 }>(), {
   unit: '',
   ariaLabel: 'Pagination',
+  scrollTarget: null,
 });
 
 const emit = defineEmits<{
@@ -43,7 +45,12 @@ function goTo(nextPage: number): void {
   const target = Math.min(Math.max(1, nextPage), totalPages.value);
   if (target === props.page) return;
   emit('update:page', target);
-  window.scrollTo({ top: 0, behavior: 'smooth' });
+  if (props.scrollTarget) {
+    const top = Math.max(0, props.scrollTarget.getBoundingClientRect().top + window.scrollY - 84);
+    window.scrollTo({ top, behavior: 'smooth' });
+  } else {
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
 }
 </script>
 
