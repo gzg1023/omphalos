@@ -402,7 +402,24 @@ export const demoApi = {
   },
   publicApprovalSettings: async () => ({ minorVersionApprovalRequired: true, adminVersionApprovalRequired: true }),
   versionApprovalSettings: async () => ({ minorVersionApprovalRequired: true, adminVersionApprovalRequired: true }),
-  storageSettings: async () => ({ path: '~/.omphalos (Demo In-Memory)' }),
+  storageSettings: async () => ({
+    path: '~/.omphalos (Demo In-Memory)',
+    envOverride: false,
+    skillCount: demoSkills.length,
+    versionCount: demoSkills.reduce((sum, s) => sum + s.versions.length, 0),
+    fileCount: 18,
+    markdownCount: 8,
+    packageBytes: 245_760,
+    databaseBytes: 65_536,
+    totalBytes: 311_296,
+  }),
+  pickStorageDir: async () => ({ cancelled: false, path: '/Volumes/MacMiniSSD/omphalos-data' }),
+  updateStoragePath: async (targetPath: string, migrate: boolean) => ({
+    path: targetPath.trim(),
+    migrated: migrate,
+    copiedFiles: migrate ? 18 : 0,
+    requiresRestart: true,
+  }),
   updateVersionApprovalSettings: async (minorVersionApprovalRequired: boolean) => ({ minorVersionApprovalRequired, adminVersionApprovalRequired: true }),
   listPublicLevels: async (): Promise<AccessLevelRule[]> => [...demoRules],
   listLevelRules: async (): Promise<AccessLevelRule[]> => [...demoRules],
@@ -487,6 +504,8 @@ export const demoApi = {
       })),
     };
   },
+  getEvaluation: async () => null,
+  evaluateSkill: async () => { throw new Error('演示模式不支持 AI 分析。'); },
   listPackageFiles: async (key: string): Promise<Array<{ path: string; size: number; previewable: boolean }>> =>
     getFiles(key).map((f) => ({ path: f.path, size: f.content.length, previewable: true })),
   listAdminPackageFiles: async (key: string): Promise<Array<{ path: string; size: number; previewable: boolean }>> =>

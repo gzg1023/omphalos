@@ -4,6 +4,9 @@ import { existsSync, mkdirSync, readFileSync, renameSync, statSync } from 'node:
 import path from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
 import type { AccessLevel, FileDiffEntry, PendingVersionReview, ReleaseRecord, ReleaseType, Skill, SkillMinLevel, SkillTestRun, SkillVersion, SkillView, TestChecks, TestConfig, TestRunStatus, VersionApprovalStatus, VersionDiffResult, VersionView } from '@omphalos/contracts';
+import type { SkillEvaluation, StorageStatsView } from '@omphalos/contracts';
+import { skillEvaluationsMigration } from '../../migrations/015_skill_evaluations.js';
+import { evaluateWithCodex } from './evaluation.js';
 import { initialMigration } from '../../migrations/001_skill_registry.js';
 import { catalogMigration } from '../../migrations/002_catalog_auth.js';
 import { tagCatalogMigration } from '../../migrations/005_tag_catalog.js';
@@ -176,6 +179,7 @@ export class SkillService {
   private readonly packageRoot: string;
   private readonly runRoot: string;
   private running = false;
+  private readonly evaluating = new Set<string>();
   private readonly queue: string[] = [];
   private readonly verifiedZipCache = new Map<string, string>();
   private readonly fileListCache = new Map<string, Array<{ path: string; size: number; previewable: boolean }>>();
@@ -232,6 +236,10 @@ export class SkillService {
     if (!this.db.prepare('SELECT 1 FROM schema_migrations WHERE version=?').get('011_skill_min_level')) {
       this.db.exec(skillMinLevelMigration);
       this.db.prepare('INSERT INTO schema_migrations(version, applied_at) VALUES (?, ?)').run('011_skill_min_level', now());
+    }
+    if (!this.db.prepare('SELECT 1 FROM schema_migrations WHERE version=?').get('015_skill_evaluations')) {
+      this.db.exec(skillEvaluationsMigration);
+      this.db.prepare('INSERT INTO schema_migrations(version, applied_at) VALUES (?, ?)').run('015_skill_evaluations', now());
     }
     this.registerCollection(DEFAULT_COLLECTION);
   }
@@ -815,6 +823,37 @@ export class SkillService {
     }
   }
 
+  getEvaluation(key: string, version: string, includeUnpublished = false): SkillEvaluation | null {
+    this.assertVersionReadable(key, version, includeUnpublished);
+    const row = this.getVersionRow(key, version);
+    const result = this.db.prepare('SELECT result_json FROM skill_evaluations WHERE version_id=? AND package_hash=?').get(String(row.id), String(row.package_hash)) as Row | undefined;
+    return result ? { ...json<SkillEvaluation>(String(result.result_json)), version } : null;
+  }
+
+  async evaluateSkill(key: string, version: string): Promise<SkillEvaluation> {
+    const { version: target, bytes } = this.readVersionPackage(key, version);
+    if (this.evaluating.has(target.id)) throw new DomainError('该版本正在分析，请稍后再试。', 409);
+    this.evaluating.add(target.id);
+    try {
+      const pack = unzipSync(new Uint8Array(bytes));
+      const files: Array<{ path: string; content: string }> = [];
+      const omitted: string[] = [];
+      let total = 0;
+      const names = Object.keys(pack).filter((name) => !name.endsWith('/')).sort((a, b) => a === 'SKILL.md' ? -1 : b === 'SKILL.md' ? 1 : a.localeCompare(b));
+      for (const name of names) {
+        const data = pack[name]!;
+        if (data.byteLength > 100_000 || total + data.byteLength > 300_000 || /\.(png|jpe?g|gif|webp|pdf|zip|woff2?|ico)$/i.test(name) || data.includes(0)) { omitted.push(name); continue; }
+        total += data.byteLength;
+        files.push({ path: name, content: new TextDecoder().decode(data) });
+      }
+      const result = await evaluateWithCodex(files, version, target.packageHash, omitted);
+      const current = this.getVersionRow(key, version);
+      if (String(current.id) !== target.id || String(current.package_hash) !== target.packageHash) throw new DomainError('版本已变化，请重新分析。', 409);
+      this.db.prepare('INSERT INTO skill_evaluations(version_id,package_hash,result_json,created_at) VALUES (?,?,?,?) ON CONFLICT(version_id) DO UPDATE SET package_hash=excluded.package_hash,result_json=excluded.result_json,created_at=excluded.created_at').run(target.id, target.packageHash, JSON.stringify(result), result.createdAt);
+      return result;
+    } finally { this.evaluating.delete(target.id); }
+  }
+
   listPackageFiles(key: string, version: string, includeUnpublished = false): Array<{ path: string; size: number; previewable: boolean }> {
     this.assertVersionReadable(key, version, includeUnpublished);
     const versionObj = toVersion(this.getVersionRow(key, version));
@@ -1094,6 +1133,70 @@ export class SkillService {
       if (this.getRun(runId).status === 'cancelled') { await rm(work, { recursive: true, force: true }); return; }
       this.finish(runId, 'failed', exitCode, runtime, `${output}\n${error instanceof Error ? error.message : String(error)}`, work);
     }
+  }
+  storageStats(): StorageStatsView {
+    const skillCount = Number((this.db.prepare('SELECT COUNT(*) AS cnt FROM skills').get() as Row).cnt ?? 0);
+    const versionRows = this.db.prepare(
+      'SELECT skill_id, package_hash, package_path, created_at FROM skill_versions ORDER BY created_at DESC',
+    ).all() as Array<{ skill_id: string; package_hash: string; package_path: string; created_at: string }>;
+    let packageBytes = 0;
+    const seenPaths = new Set<string>();
+    const latestBySkill = new Map<string, { packageHash: string; packagePath: string }>();
+    for (const row of versionRows) {
+      if (!latestBySkill.has(row.skill_id)) {
+        latestBySkill.set(row.skill_id, { packageHash: row.package_hash, packagePath: row.package_path });
+      }
+      if (!seenPaths.has(row.package_path)) {
+        seenPaths.add(row.package_path);
+        const abs = row.package_path;
+        if (existsSync(abs)) {
+          try { packageBytes += statSync(abs).size; } catch { /* ignore stat error */ }
+        }
+      }
+    }
+    let fileCount = 0;
+    let markdownCount = 0;
+    for (const entry of latestBySkill.values()) {
+      const cached = this.fileListCache.get(entry.packageHash);
+      if (cached) {
+        for (const f of cached) {
+          fileCount += 1;
+          if (/\.(md|markdown|mdx)$/i.test(f.path)) markdownCount += 1;
+        }
+        continue;
+      }
+      const abs = entry.packagePath;
+      if (!existsSync(abs)) continue;
+      try {
+        const bytes = readFileSync(abs);
+        unzipSync(new Uint8Array(bytes), {
+          filter: (item) => {
+            if (item.name.endsWith('/')) return false;
+            fileCount += 1;
+            if (/\.(md|markdown|mdx)$/i.test(item.name)) markdownCount += 1;
+            return false;
+          },
+        });
+      } catch { /* ignore corrupt archive in stats */ }
+    }
+    const dbPath = path.join(this.options.root, 'omphalos.sqlite');
+    let databaseBytes = 0;
+    for (const suffix of ['', '-wal', '-shm']) {
+      const target = `${dbPath}${suffix}`;
+      if (existsSync(target)) {
+        try { databaseBytes += statSync(target).size; } catch { /* ignore */ }
+      }
+    }
+    return {
+      path: this.options.root,
+      skillCount,
+      versionCount: versionRows.length,
+      fileCount,
+      markdownCount,
+      packageBytes,
+      databaseBytes,
+      totalBytes: packageBytes + databaseBytes,
+    };
   }
   private assertChecks(work: string, checks: TestChecks): void {
     for (const file of checks.requiredFiles) if (!existsSync(path.join(work, file))) throw new Error(`检查失败：缺少输出文件 ${file}`);

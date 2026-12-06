@@ -1,9 +1,12 @@
 <script setup lang="ts">
 import { computed, onMounted, onUnmounted, ref, watch } from 'vue';
 import { RouterLink, useRoute, useRouter } from 'vue-router';
-import { AlertCircle, ArrowLeft, Check, ChevronRight, Clock, Download, Folder, FolderOpen, Sparkles } from 'lucide-vue-next';
-import type { SkillView, VersionView } from '@omphalos/contracts';
+import { AlertCircle, ArrowLeft, Check, ChevronRight, Clock, Download, Folder, FolderOpen, ShieldCheck, Sparkles } from 'lucide-vue-next';
+import type { SkillEvaluation, SkillView, VersionView } from '@omphalos/contracts';
 import { api } from './api';
+import Button from './components/ui/Button.vue';
+import Progress from './components/ui/Progress.vue';
+import RadarChart from './components/ui/RadarChart.vue';
 import { adminProfile } from './store';
 import { showToast } from './store/toast';
 import { buildFileTree, fileTypeIcon, flattenVisibleTree, formatFileSize, isImageFile } from './lib/file-tree';
@@ -16,7 +19,30 @@ const route = useRoute();
 const router = useRouter();
 const isScrolled = ref(false);
 const skill = ref<SkillView | null>(null);
-const tab = ref<'doc' | 'files' | 'history'>('doc');
+const tab = ref<'doc' | 'files' | 'history' | 'evaluation'>('doc');
+const evaluation = ref<SkillEvaluation | null>(null);
+const evaluationBusy = ref(false);
+const evaluationError = ref('');
+const dimensionLabels = { trust: '可信任度', reliability: '可靠性', adaptability: '适用性', convention: '规范性', effectiveness: '有效性' } as const;
+const dimensionColors = { trust: '#0071e3', reliability: '#10b981', adaptability: '#f59e0b', convention: '#8b5cf6', effectiveness: '#ec4899' } as const;
+const dimensionKeys = ['trust', 'reliability', 'adaptability', 'convention', 'effectiveness'] as const;
+const radarValues = computed(() => dimensionKeys.map((key) => ({ label: dimensionLabels[key], value: evaluation.value?.dimensions[key].score ?? 0 })));
+async function loadEvaluation(): Promise<void> {
+  const target = preferredVersion.value;
+  if (!target) return;
+  evaluationBusy.value = true; evaluationError.value = ''; evaluation.value = null;
+  try { evaluation.value = await api.getEvaluation(props.skillKey, target); }
+  catch (e) { evaluationError.value = e instanceof Error ? e.message : String(e); }
+  finally { evaluationBusy.value = false; }
+}
+async function runEvaluation(): Promise<void> {
+  const target = preferredVersion.value;
+  if (!target) return;
+  evaluationBusy.value = true; evaluationError.value = '';
+  try { evaluation.value = await api.evaluateSkill(props.skillKey, target); }
+  catch (e) { evaluationError.value = e instanceof Error ? e.message : String(e); }
+  finally { evaluationBusy.value = false; }
+}
 const files = ref<Array<{ path: string; size: number; previewable: boolean }>>([]);
 const filesLoaded = ref(false);
 const filesLoading = ref(false);
@@ -104,6 +130,8 @@ async function loadDetail(): Promise<void> {
   summaryExpanded.value = false;
   try {
     skill.value = await api.getSkill(props.skillKey);
+    evaluation.value = null;
+    if (tab.value === 'evaluation') void loadEvaluation();
     await loadOverview(preferredVersion.value);
     if (tab.value === 'files') void ensureFilesLoaded();
   } catch (e) {
@@ -154,8 +182,12 @@ async function ensureFilesLoaded(): Promise<void> {
   }
 }
 
+watch(isAdmin, (admin) => {
+  if (!admin && tab.value === 'evaluation') tab.value = 'doc';
+});
 watch(tab, (next) => {
   if (next === 'files' && skill.value) void ensureFilesLoaded();
+  if (next === 'evaluation' && skill.value) void loadEvaluation();
 });
 
 function toggleFolder(dirPath: string): void {
@@ -322,6 +354,7 @@ watch(() => props.skillKey, () => { files.value = []; selectedFile.value = ''; f
             <span>{{ t('detail.tabHistory') }}</span>
             <span v-if="skill.versions.length" class="sd-tab-count">{{ skill.versions.length }}</span>
           </button>
+          <button v-if="isAdmin" type="button" role="tab" class="sd-tab" :class="{ active: tab === 'evaluation' }" :aria-selected="tab === 'evaluation'" @click="tab = 'evaluation'">{{ locale === 'en' ? 'Evaluation' : '评测报告' }}</button>
         </div>
 
         <section v-if="tab === 'doc'" class="sd-doc-section">
@@ -404,7 +437,7 @@ watch(() => props.skillKey, () => { files.value = []; selectedFile.value = ''; f
           </div>
         </section>
 
-        <section v-else class="sd-history-panel">
+        <section v-else-if="tab === 'history'" class="sd-history-panel">
           <div v-if="!skill.versions.length" class="empty">{{ t('detail.noHistory') }}</div>
           <ul v-else class="sd-ver-list">
             <li v-for="version in skill.versions" :key="version.id" class="sd-ver-row">
@@ -430,6 +463,46 @@ watch(() => props.skillKey, () => { files.value = []; selectedFile.value = ''; f
               </div>
             </li>
           </ul>
+        </section>
+        <section v-else-if="isAdmin" class="evaluation-panel">
+          <div v-if="evaluationError" class="notice error" role="alert">{{ evaluationError }}</div>
+          <div v-else-if="evaluationBusy" class="evaluation-loading" aria-label="正在分析">
+            <span class="sd-skel sd-skel-h2" />
+            <span class="sd-skel sd-skel-line" />
+            <span class="sd-skel sd-skel-line mid" />
+            <span class="sd-skel sd-skel-line short" />
+          </div>
+          <div v-else-if="!evaluation" class="evaluation-empty-state">
+            <span class="evaluation-empty-icon"><ShieldCheck :size="24" aria-hidden="true" /></span>
+            <strong>{{ locale === 'en' ? 'No evaluation report yet' : '暂无评测报告' }}</strong>
+            <p>{{ locale === 'en' ? 'Static quality and safety analysis has not been run for the current version.' : '当前版本尚未运行静态质量与安全评测。' }}</p>
+            <Button v-if="isAdmin && preferredVersion" variant="outline" :disabled="evaluationBusy" @click="runEvaluation">
+              <Sparkles :size="15" aria-hidden="true" />
+              <span>{{ locale === 'en' ? 'Run AI Analysis' : 'AI 分析' }}</span>
+            </Button>
+          </div>
+          <template v-else>
+            <div v-if="isAdmin && preferredVersion" class="evaluation-toolbar">
+              <Button variant="outline" size="sm" :disabled="evaluationBusy" @click="runEvaluation">{{ evaluationBusy ? '分析中…' : '重新分析' }}</Button>
+            </div>
+            <div class="evaluation-overview">
+              <RadarChart class="evaluation-radar" :values="radarValues" :max="5" />
+              <div><strong class="evaluation-grade">{{ evaluation.grade }}</strong><span class="evaluation-score">{{ evaluation.score.toFixed(2) }} / 5</span><p>{{ evaluation.summary }}</p></div>
+            </div>
+            <p v-if="evaluation.rubricVersion === 'demo'" class="evaluation-note"><strong>示例数据，仅用于界面预览，未经 AI 分析或安全检查。</strong></p>
+            <p v-else-if="evaluation.risk" class="evaluation-risk" role="alert">安全风险：{{ evaluation.riskDetails }}（直接判为 D）</p>
+            <p v-else class="evaluation-note">AI 静态分析未发现具体安全风险，不代表安全保证。</p>
+            <p class="evaluation-note">版本 v{{ evaluation.version }} · {{ formatDateTime(evaluation.createdAt) }} · {{ evaluation.rubricVersion === 'demo' ? '界面预览数据' : 'AI 静态分析，未实际运行' }}</p>
+            <p v-if="evaluation.omittedFiles.length" class="evaluation-note">未分析文件：{{ evaluation.omittedFiles.join('、') }}</p>
+            <div v-for="key in dimensionKeys" :key="key" class="evaluation-dimension">
+              <div>
+                <strong class="evaluation-dimension-title"><span class="evaluation-dot" :style="{ background: dimensionColors[key] }" aria-hidden="true" />{{ dimensionLabels[key] }}</strong>
+                <span>{{ evaluation.dimensions[key].score.toFixed(1) }} / 5</span>
+              </div>
+              <Progress :value="evaluation.dimensions[key].score" :max="5" :label="dimensionLabels[key]" :color="dimensionColors[key]" />
+              <p>{{ evaluation.dimensions[key].explanation }}</p>
+            </div>
+          </template>
         </section>
       </div>
 

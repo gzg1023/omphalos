@@ -455,7 +455,7 @@ void refreshLevelRules().catch(() => undefined);
 
       <div v-if="loading && !skills.length" class="empty">{{ t('common.loading') }}</div>
       <div v-else-if="!filteredSkills.length" class="empty skill-table-empty">{{ skills.length ? t('adminSkills.emptyFiltered') : t('adminSkills.emptyAll') }}</div>
-      <div v-else class="table-scroll">
+      <div v-else class="admin-table-wrap">
         <table class="accounts-table skills-table">
           <thead>
             <tr>

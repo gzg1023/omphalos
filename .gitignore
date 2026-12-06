@@ -13,6 +13,7 @@ coverage/
 *.db
 *.db-*
 .omphalos/
+.omphalos-storage.json
 .omphalos-acceptance/
 .worktrees/
 Omphalos-plan.html

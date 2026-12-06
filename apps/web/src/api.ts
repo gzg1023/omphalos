@@ -1,4 +1,4 @@
-import type { AccessLevel, AccessLevelRule, PendingVersionReview, PersonalTokenView, ServiceBindingSummary, Skill, SkillMinLevel, SkillSource, SkillView, UsageEventKind, UsageStatsResponse, VersionDiffResult, VersionView } from '@omphalos/contracts';
+import type { SkillEvaluation, AccessLevel, AccessLevelRule, PendingVersionReview, PersonalTokenView, ServiceBindingSummary, Skill, SkillMinLevel, SkillSource, SkillView, StorageStatsView, UpdateStoragePathResult, UsageEventKind, UsageStatsResponse, VersionDiffResult, VersionView } from '@omphalos/contracts';
 import { demoApi } from './lib/demo-api';
 
 export interface AdminProfile { id: string; username: string; name: string; role: 'admin' | 'member'; accessLevel: AccessLevel; accessLevelName: string; canSubmit: boolean }
@@ -40,7 +40,10 @@ const liveApi = {
   deleteCollection: (name: string): Promise<{ ok: boolean }> => request(`/api/admin/collections/${encodeURIComponent(name)}`, { method: 'DELETE' }),
   publicApprovalSettings: (): Promise<{ minorVersionApprovalRequired: boolean; adminVersionApprovalRequired: boolean }> => request('/api/settings/version-approval'),
   versionApprovalSettings: (): Promise<{ minorVersionApprovalRequired: boolean; adminVersionApprovalRequired: boolean }> => request('/api/admin/settings/version-approval'),
-  storageSettings: (): Promise<{ path: string }> => request('/api/admin/settings/storage'),
+  storageSettings: (): Promise<StorageStatsView> => request('/api/admin/settings/storage'),
+  pickStorageDir: (): Promise<{ cancelled: boolean; path: string | null }> =>
+    request('/api/admin/settings/storage/pick', { method: 'POST' }),
+  updateStoragePath: (path: string, migrate: boolean): Promise<UpdateStoragePathResult> => request('/api/admin/settings/storage', { method: 'PUT', body: JSON.stringify({ path, migrate }) }),
   updateVersionApprovalSettings: (minorVersionApprovalRequired: boolean): Promise<{ minorVersionApprovalRequired: boolean; adminVersionApprovalRequired: boolean }> => request('/api/admin/settings/version-approval', { method: 'PUT', body: JSON.stringify({ minorVersionApprovalRequired }) }),
   listPublicLevels: (): Promise<AccessLevelRule[]> => request('/api/levels'),
   listLevelRules: (): Promise<AccessLevelRule[]> => request('/api/admin/levels'),
@@ -80,6 +83,8 @@ const liveApi = {
     if (from !== undefined) params.set('from', from ?? '');
     return request(`/api/skills/${encodeURIComponent(key)}/diff?${params}`);
   },
+  getEvaluation: (key: string, version: string): Promise<SkillEvaluation | null> => request(`/api/skills/${encodeURIComponent(key)}/versions/${encodeURIComponent(version)}/evaluation`),
+  evaluateSkill: (key: string, version: string): Promise<SkillEvaluation> => request(`/api/admin/skills/${encodeURIComponent(key)}/versions/${encodeURIComponent(version)}/evaluation`, { method: 'POST' }),
   listPackageFiles: (key: string, version: string): Promise<Array<{ path: string; size: number; previewable: boolean }>> => request(`/api/skills/${encodeURIComponent(key)}/versions/${encodeURIComponent(version)}/files`),
   listAdminPackageFiles: (key: string, version: string): Promise<Array<{ path: string; size: number; previewable: boolean }>> => request(`/api/admin/skills/${encodeURIComponent(key)}/versions/${encodeURIComponent(version)}/files`),
   readPackageFile: (key: string, version: string, file: string): Promise<{ path: string; content: string }> => request(`/api/skills/${encodeURIComponent(key)}/versions/${encodeURIComponent(version)}/file?path=${encodeURIComponent(file)}`),

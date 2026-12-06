@@ -4,7 +4,6 @@ import { KeyRound, Layers, Plus, RefreshCw, SlidersHorizontal, Trash2, Users } f
 import type { AccessLevel, AccessLevelRule } from '@omphalos/contracts';
 import { api, type AccountSummary } from './api';
 import Button from './components/ui/Button.vue';
-import Card from './components/ui/Card.vue';
 import Checkbox from './components/ui/Checkbox.vue';
 import Input from './components/ui/Input.vue';
 import Label from './components/ui/Label.vue';
@@ -200,46 +199,44 @@ async function removeMember(): Promise<void> {
 
     <div v-if="error && !createOpen && !levelOpen && !rulesOpen && !resetOpen && !resetTokenOpen && !removeOpen" class="notice error" role="alert">{{ error }}</div>
 
-    <Card class="overflow-hidden">
-      <div v-if="accounts.length" class="overflow-x-auto">
-        <table class="accounts-table">
-          <thead>
-            <tr>
-              <th>{{ t('accounts.colName') }}</th>
-              <th>{{ t('accounts.colUsername') }}</th>
-              <th>{{ t('accounts.colLevel') }}</th>
-              <th>{{ t('accounts.colCreatedAt') }}</th>
-              <th class="account-actions-heading">{{ t('accounts.colActions') }}</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr v-for="account in paginatedAccounts" :key="account.id">
-              <td class="font-medium text-foreground">{{ account.name }}</td>
-              <td><code>{{ account.username }}</code></td>
-              <td>
-                <span class="level-pill" :class="`level-${account.accessLevel}`">
-                  {{ levelBadgeText(account.accessLevel, account.accessLevelName) }}
-                </span>
-              </td>
-              <td class="text-muted-foreground">{{ formatDateTime(account.createdAt, false) }}</td>
-              <td>
-                <div class="account-actions">
-                  <Button variant="outline" size="sm" @click="openLevelDialog(account)"><Layers class="size-3.5" />{{ t('accounts.adjustLevel') }}</Button>
-                  <Button variant="outline" size="sm" @click="openReset(account)"><KeyRound class="size-3.5" />{{ t('accounts.resetPassword') }}</Button>
-                  <Button variant="outline" size="sm" @click="openResetToken(account)"><RefreshCw class="size-3.5" />{{ t('accounts.resetToken') }}</Button>
-                  <Button variant="ghost" size="sm" class="remove-account-button" @click="openRemove(account)"><Trash2 class="size-3.5" />{{ t('common.remove') }}</Button>
-                </div>
-              </td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
-      <div v-else class="flex min-h-52 flex-col items-center justify-center gap-2 px-6 text-center">
-        <span class="grid size-10 place-items-center rounded-full bg-secondary text-muted-foreground"><Users class="size-5" /></span>
-        <p class="font-medium">{{ t('accounts.emptyTitle') }}</p>
-        <Button variant="outline" size="sm" class="mt-2" @click="openCreate"><Plus class="size-4" />{{ t('accounts.createFirst') }}</Button>
-      </div>
-    </Card>
+    <div v-if="accounts.length" class="admin-table-wrap">
+      <table class="accounts-table">
+        <thead>
+          <tr>
+            <th>{{ t('accounts.colName') }}</th>
+            <th>{{ t('accounts.colUsername') }}</th>
+            <th>{{ t('accounts.colLevel') }}</th>
+            <th>{{ t('accounts.colCreatedAt') }}</th>
+            <th class="account-actions-heading">{{ t('accounts.colActions') }}</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr v-for="account in paginatedAccounts" :key="account.id">
+            <td class="font-medium text-foreground">{{ account.name }}</td>
+            <td><code>{{ account.username }}</code></td>
+            <td>
+              <span class="level-pill" :class="`level-${account.accessLevel}`">
+                {{ levelBadgeText(account.accessLevel, account.accessLevelName) }}
+              </span>
+            </td>
+            <td class="text-muted-foreground">{{ formatDateTime(account.createdAt, false) }}</td>
+            <td>
+              <div class="account-actions">
+                <Button variant="outline" size="sm" @click="openLevelDialog(account)"><Layers class="size-3.5" />{{ t('accounts.adjustLevel') }}</Button>
+                <Button variant="outline" size="sm" @click="openReset(account)"><KeyRound class="size-3.5" />{{ t('accounts.resetPassword') }}</Button>
+                <Button variant="outline" size="sm" @click="openResetToken(account)"><RefreshCw class="size-3.5" />{{ t('accounts.resetToken') }}</Button>
+                <Button variant="ghost" size="sm" class="remove-account-button" @click="openRemove(account)"><Trash2 class="size-3.5" />{{ t('common.remove') }}</Button>
+              </div>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <div v-else class="admin-table-wrap flex min-h-52 flex-col items-center justify-center gap-2 px-6 text-center">
+      <span class="grid size-10 place-items-center rounded-full bg-secondary text-muted-foreground"><Users class="size-5" /></span>
+      <p class="font-medium">{{ t('accounts.emptyTitle') }}</p>
+      <Button variant="outline" size="sm" class="mt-2" @click="openCreate"><Plus class="size-4" />{{ t('accounts.createFirst') }}</Button>
+    </div>
 
     <PaginationBar v-if="accounts.length" v-model:page="page" :total="accounts.length" :page-size="PAGE_SIZE" :unit="t('pagination.unitAccount')" :aria-label="t('accounts.title')" />
 

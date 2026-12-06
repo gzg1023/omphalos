@@ -50,3 +50,22 @@ export interface UsageStatsResponse {
   events: UsageEventView[];
   totalEvents: number;
 }
+
+export interface StorageStatsView {
+  path: string;
+  envOverride?: boolean;
+  skillCount: number;
+  versionCount: number;
+  fileCount: number;
+  markdownCount: number;
+  packageBytes: number;
+  databaseBytes: number;
+  totalBytes: number;
+}
+
+export interface UpdateStoragePathResult {
+  path: string;
+  migrated: boolean;
+  copiedFiles: number;
+  requiresRestart: boolean;
+}

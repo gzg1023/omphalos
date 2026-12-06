@@ -21,7 +21,7 @@ const props = defineProps<{ skillKey: string; baseVersion: string }>();
 const router = useRouter();
 
 const skill = ref<SkillView | null>(null);
-const mode = ref<'upload' | 'edit'>('upload');
+const mode = ref<'upload' | 'edit'>('edit');
 const uploadKind = ref<'folder' | 'archive'>('folder');
 
 const baseVersion = ref('');
@@ -106,7 +106,7 @@ const editTreeRoot = computed(() => buildFileTree(visibleEditFiles.value.map((f)
 const editVisibleRows = computed(() => flattenVisibleTree(editTreeRoot.value, editExpanded.value));
 const editDiffRows = computed(() => {
   const from = originalContent.value[selectedPath.value];
-  const to = drafts.value[selectedPath.value] ?? selectedContent.value;
+  const to = selectedContent.value;
   if (from === undefined || from === to) return [];
   return diffLines(from, to).flatMap((part) => {
     const raw = part.value.endsWith('\n') ? part.value.slice(0, -1) : part.value;

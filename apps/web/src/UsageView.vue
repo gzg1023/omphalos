@@ -164,8 +164,8 @@ onMounted(() => {
         </div>
 
         <div v-if="!data.events.length" class="empty">{{ t('usage.empty') }}</div>
-        <div v-else class="usage-table-wrap">
-          <table class="accounts-table usage-table">
+        <div v-else class="admin-table-wrap">
+          <table class="accounts-table">
             <thead>
               <tr>
                 <th>{{ t('usage.colTime') }}</th>

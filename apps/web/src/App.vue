@@ -7,6 +7,7 @@ import { api } from './api';
 import { displayLevelName, locale, t, toggleLocale } from './lib/i18n';
 import LoginDialog from './components/LoginDialog.vue';
 import Toaster from './components/ui/Toaster.vue';
+import DemoRibbon from './components/ui/DemoRibbon.vue';
 
 void load();
 void refreshAuth().catch(() => undefined);
@@ -58,6 +59,7 @@ onBeforeUnmount(() => document.removeEventListener('pointerdown', handleOutsideP
       </details>
     </nav>
   </header>
+  <DemoRibbon />
   <main><RouterView /></main>
   <LoginDialog />
   <Toaster />

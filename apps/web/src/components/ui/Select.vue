@@ -24,6 +24,7 @@ const props = withDefaults(defineProps<{
   options: SelectOption[];
   disabled?: boolean;
   placeholder?: string;
+  ariaLabel?: string;
   class?: ClassValue;
 }>(), { disabled: false, placeholder: '请选择' });
 const selectedLabel = computed(() => props.options.find((option) => option.value === model.value)?.label ?? '');
@@ -32,7 +33,7 @@ const selectedLabel = computed(() => props.options.find((option) => option.value
 <template>
   <div ref="root" class="ui-select-root">
     <SelectRoot v-model="model" :disabled="disabled">
-      <SelectTrigger :class="cn('ui-select-trigger', props.class)">
+      <SelectTrigger :class="cn('ui-select-trigger', props.class)" :aria-label="ariaLabel">
         <SelectValue :placeholder="placeholder">{{ selectedLabel }}</SelectValue>
         <ChevronDown :size="16" class="ui-select-chevron" aria-hidden="true" />
       </SelectTrigger>

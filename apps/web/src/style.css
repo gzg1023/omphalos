@@ -495,10 +495,12 @@ button.tag-choice:hover, button.tag-choice.selected { border-color: #a9c6f5 !imp
 .endpoint { justify-content: start; flex-wrap: wrap; }
 .endpoint code { margin-right: auto; }
 .eyebrow { color: var(--primary); font-size: 10px; font-weight: 700; letter-spacing: .14em; }
+.admin-table-wrap { border: 1px solid #e5e5e7; border-radius: 16px; background: #ffffff; overflow-x: auto; }
 .accounts-table { width: 100%; border-collapse: collapse; font-size: 13px; }
-.accounts-table th, .accounts-table td { border-bottom: 1px solid var(--border); padding: 12px 10px; text-align: left; }
+.accounts-table th, .accounts-table td { border-bottom: 1px solid var(--border); padding: 13px 16px; text-align: left; vertical-align: middle; }
 .accounts-table th { color: var(--muted-foreground); font-size: 11px; font-weight: 650; }
-.skill-table-toolbar { display: flex; align-items: end; justify-content: space-between; gap: 20px; border-bottom: 1px solid var(--border); padding: 18px 0 14px; }
+.accounts-table tbody tr:last-child td { border-bottom: 0; }
+.skill-table-toolbar { display: flex; align-items: end; justify-content: space-between; gap: 20px; padding: 18px 0 14px; }
 .skill-table-toolbar h2 { margin: 0 0 4px; font-size: 18px; }
 .skill-table-count { flex: none; color: var(--muted-foreground); font-size: 12px; }
 .skill-list-filters { display: flex; min-width: 0; flex: 1; align-items: end; gap: 10px; }
@@ -513,7 +515,6 @@ button.tag-choice:hover, button.tag-choice.selected { border-color: #a9c6f5 !imp
 .create-skill-fields > .create-wide { grid-column: 1 / -1; }
 .create-skill-description { margin: 7px 0 0; color: var(--muted-foreground); font-size: 11px; font-weight: 400; line-height: 1.5; }
 .create-skill-footer { display: flex; justify-content: flex-end; gap: 8px; }
-.table-scroll { width: 100%; overflow-x: auto; }
 .skills-table { min-width: 760px; }
 .skills-table { table-layout: fixed; }
 .skills-table th:nth-child(1), .skills-table td:nth-child(1) { width: 24%; }
@@ -523,7 +524,6 @@ button.tag-choice:hover, button.tag-choice.selected { border-color: #a9c6f5 !imp
 .skills-table th:nth-child(5), .skills-table td:nth-child(5) { width: 12%; }
 .skills-table th:nth-child(6), .skills-table td:nth-child(6) { width: 10%; }
 .skills-table th:nth-child(7), .skills-table td:nth-child(7) { width: 120px; }
-.skills-table th, .skills-table td { padding: 14px 12px; vertical-align: middle; }
 .skills-table td:first-child { min-width: 190px; }
 .skills-table td:first-child strong { display: block; font-size: 13px; }
 .skill-table-key { display: block; margin-top: 4px; color: var(--muted-foreground); font-size: 11px; }
@@ -552,10 +552,25 @@ button.tag-choice:hover, button.tag-choice.selected { border-color: #a9c6f5 !imp
 .management-tabs { display: flex; gap: 20px; border-bottom: 1px solid var(--border); margin: 0 0 22px; }
 .management-tabs a { position: relative; display: inline-flex; align-items: center; min-height: 42px; color: var(--muted-foreground); font-size: 13px; font-weight: 550; }
 .management-tabs a:hover, .management-tabs a.active { color: var(--foreground); }
-.storage-settings h1 { margin: 0 0 32px; font-size: 18px; font-weight: 600; }
-.storage-settings dl { display: grid; gap: 12px; margin: 0; }
-.storage-settings dt { color: #6a6a6a; font-size: 14px; }
-.storage-settings dd { margin: 0; color: #181818; font-size: 14px; overflow-wrap: anywhere; }
+.storage-settings { display: grid; gap: 24px; }
+.storage-settings h1 { margin: 0; font-size: 22px; font-weight: 600; color: #181818; }
+.storage-dir-card { display: grid; gap: 12px; margin: 0; padding: 20px 22px; border: 1px solid #e5e5e7; border-radius: 16px; background: #ffffff; }
+.storage-dir-head { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+.storage-dir-label { color: #6a6a6a; font-size: 13px; font-weight: 500; margin-bottom: 6px; }
+.storage-dir-path { color: #181818; font-size: 14px; overflow-wrap: anywhere; }
+.storage-dir-note { margin: 0; color: #6a6a6a; font-size: 13px; }
+.storage-dir-pending { margin: 0; padding: 10px 12px; border-radius: 10px; background: #eef5ff; color: #0071e3; font-size: 13px; font-weight: 500; }
+.storage-dir-form { display: grid; gap: 14px; padding-top: 12px; border-top: 1px solid #ececef; }
+.storage-dir-form label { display: grid; gap: 8px; margin: 0; font-size: 13px; color: #181818; }
+.storage-path-picker-row { display: flex; align-items: center; gap: 10px; }
+.storage-path-picker-row input { flex: 1; }
+.storage-dir-actions { display: flex; justify-content: flex-end; gap: 8px; }
+.storage-confirm-body { display: grid; gap: 16px; }
+.storage-confirm-paths { display: grid; gap: 8px; padding: 12px 14px; border-radius: 10px; background: #f8fafc; border: 1px solid #e5e5e7; font-size: 12px; }
+.storage-confirm-paths > div { display: grid; gap: 2px; }
+.storage-confirm-paths span { color: #6a6a6a; font-weight: 500; }
+.storage-confirm-paths code { color: #181818; overflow-wrap: anywhere; }
+.storage-confirm-body label { display: grid; gap: 8px; margin: 0; font-size: 13px; color: #181818; }
 .management-tabs a.active::after { position: absolute; right: 0; bottom: -1px; left: 0; height: 2px; background: var(--primary); content: ''; }
 .submit-page { width: min(820px, 100%); margin: 0 auto; }
 .submit-heading { margin-bottom: 20px; }
@@ -1040,9 +1055,6 @@ button.tag-choice:hover, button.tag-choice.selected { border-color: #a9c6f5 !imp
 .usage-kind-select { width: 160px; }
 .usage-skill-search { width: 240px; }
 .usage-skill-search > input { padding-left: 34px; }
-.usage-table-wrap { border: 1px solid #e5e5e7; border-radius: 16px; background: #ffffff; overflow-x: auto; }
-.usage-table th, .usage-table td { padding: 13px 16px; }
-.usage-table tbody tr:last-child td { border-bottom: 0; }
 .usage-client-pill { display: inline-flex; align-items: center; margin-left: 6px; padding: 2px 8px; border-radius: 999px; background: #f2f4f7; color: #48484a; font-size: 11px; font-weight: 500; }
 .usage-username { margin-left: 6px; font-size: 11px; color: #6a6a6a; }
 .usage-ver { margin-left: 6px; font-size: 12px; color: #6a6a6a; }
@@ -1293,3 +1305,26 @@ button.tag-choice:hover, button.tag-choice.selected { border-color: #a9c6f5 !imp
   .my-skills-tabs-row { top: 58px; }
   .skill-markdown-body { padding: 18px 16px 22px; }
 }
+
+.evaluation-panel { padding: 24px 0; }
+.evaluation-toolbar { display: flex; gap: 12px; align-items: center; justify-content: flex-end; }
+.evaluation-loading { display: grid; gap: 12px; padding: 24px 0; }
+.evaluation-empty-state { display: grid; justify-items: center; gap: 10px; padding: 56px 24px; border: 1px solid #ececef; border-radius: 16px; background: #fafafa; text-align: center; }
+.evaluation-empty-icon { display: grid; place-items: center; width: 48px; height: 48px; border-radius: 50%; background: #ffffff; border: 1px solid #e5e5e7; color: #6a6a6a; margin-bottom: 4px; }
+.evaluation-empty-state strong { font-size: 16px; font-weight: 600; color: #181818; }
+.evaluation-empty-state p { margin: 0 0 6px; font-size: 14px; color: #6a6a6a; max-width: 420px; }
+.evaluation-overview { display: flex; align-items: center; gap: 32px; margin: 24px 0; }
+.evaluation-radar { width: 320px; max-width: 48%; flex: none; }
+.evaluation-grade { font-size: 48px; color: #181818; }
+.evaluation-score { margin-left: 16px; color: #6a6a6a; }
+.evaluation-panel p { line-height: 1.6; }
+.evaluation-note { color: #6a6a6a; font-size: 14px; overflow-wrap: anywhere; }
+.evaluation-risk { font-weight: 600; }
+.evaluation-dimension { margin-top: 24px; display: grid; gap: 8px; }
+.evaluation-dimension > div { display: flex; align-items: center; justify-content: space-between; }
+.evaluation-dimension-title { display: inline-flex; align-items: center; gap: 8px; font-weight: 600; color: #181818; }
+.evaluation-dot { width: 8px; height: 8px; border-radius: 50%; flex: none; }
+.ui-progress { width: 100%; height: 8px; overflow: hidden; border-radius: 8px; background: #ededf4; }
+.ui-progress-indicator { height: 100%; border-radius: inherit; background: #0071e3; transition: width 200ms ease; }
+.evaluation-dimension p { margin: 0; color: #6a6a6a; font-size: 14px; }
+@media (max-width: 600px) { .evaluation-overview { flex-direction: column; align-items: flex-start; } .evaluation-radar { max-width: 100%; } }

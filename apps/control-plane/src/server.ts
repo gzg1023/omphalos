@@ -15,9 +15,12 @@ import { DomainError, SkillService } from './modules/skill/service.js';
 import { AuthService } from './modules/auth/auth-service.js';
 import { extractBearerToken, IdentityBroker } from './modules/identity/identity-broker.js';
 import { detectClientName, UsageTracker } from './modules/usage/usage-tracker.js';
+import { pickSystemDirectory, resolveStorageRoot, updateStorageRoot } from './modules/storage/storage-config.js';
 import type { AccessLevel, Principal, SkillMinLevel, SkillSource, TokenScope, UsageEventKind } from '@omphalos/contracts';
 
-const storageRoot = path.resolve(process.env.OMPHALOS_DATA_DIR ?? fileURLToPath(new URL('../../../.omphalos', import.meta.url)));
+const repoRoot = fileURLToPath(new URL('../../..', import.meta.url));
+const defaultStorageRoot = path.join(repoRoot, '.omphalos');
+const { storageRoot, configFilePath, envOverride } = resolveStorageRoot(repoRoot, defaultStorageRoot);
 await mkdir(storageRoot, { recursive: true });
 const databasePath = path.join(storageRoot, 'omphalos.sqlite');
 const service = new SkillService({ root: storageRoot, runtime: new CodexCliRuntime() });
@@ -371,7 +374,32 @@ app.delete('/api/admin/collections/:name', (c) => {
   return c.json({ ok: true });
 });
 app.get('/api/admin/settings/version-approval', (c) => { requireAdmin(c); return c.json(service.approvalSettings()); });
-app.get('/api/admin/settings/storage', (c) => { requireAdmin(c); return c.json({ path: storageRoot }); });
+app.get('/api/admin/settings/storage', (c) => { requireAdmin(c); return c.json({ ...service.storageStats(), envOverride }); });
+app.post('/api/admin/settings/storage/pick', async (c) => {
+  requireAdmin(c);
+  try {
+    return c.json(await pickSystemDirectory(storageRoot));
+  } catch (error) {
+    throw new DomainError(error instanceof Error ? error.message : String(error), 400);
+  }
+});
+app.put('/api/admin/settings/storage', async (c) => {
+  requireAdmin(c);
+  const body = await readJson<Record<string, unknown>>(c);
+  const targetPath = requiredString(body.path, '存储目录');
+  const migrate = body.migrate === undefined ? true : Boolean(body.migrate);
+  try {
+    return c.json(await updateStorageRoot({
+      currentRoot: storageRoot,
+      targetPath,
+      migrate,
+      configFilePath,
+      envOverride,
+    }));
+  } catch (error) {
+    throw new DomainError(error instanceof Error ? error.message : String(error), 400);
+  }
+});
 app.put('/api/admin/settings/version-approval', async (c) => {
   requireAdmin(c);
   const body = record(await readJson(c));
@@ -418,6 +446,16 @@ app.get('/api/skills/:key/diff', (c) => {
   }
   const from = fromParam === '' ? null : fromParam;
   return c.json(service.diffVersions(key, to, from));
+});
+app.get('/api/skills/:key/versions/:version/evaluation', (c) => {
+  requireAdmin(c);
+  const key = c.req.param('key');
+  return c.json(service.getEvaluation(key, c.req.param('version'), true));
+});
+app.post('/api/admin/skills/:key/versions/:version/evaluation', async (c) => {
+  requireAdmin(c);
+  try { return c.json(await service.evaluateSkill(c.req.param('key'), c.req.param('version'))); }
+  catch (error) { if (error instanceof DomainError) throw error; throw new DomainError(error instanceof Error ? error.message : 'AI 分析失败。', 502); }
 });
 app.get('/api/skills/:key/versions/:version/files', (c) => {
   const key = c.req.param('key');

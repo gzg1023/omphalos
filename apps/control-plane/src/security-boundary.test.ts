@@ -426,6 +426,16 @@ test('阶梯分级权限与访问边界全链路安全测试（无越权、无�
     assert.ok(usagePayload.events.some((e) => e.kind === 'download' && e.status === 'ok'));
     assert.ok(usagePayload.events.every((e) => typeof e.durationMs === 'number' && e.durationMs >= 0 && Boolean(e.createdAt)));
 
+    // 存储统计接口返回数量与体积
+    const storageRes = await req(baseUrl, '/api/admin/settings/storage', { cookie: adminCookie });
+    assert.equal(storageRes.status, 200);
+    const storagePayload = (await storageRes.json()) as { skillCount: number; versionCount: number; fileCount: number; markdownCount: number; totalBytes: number };
+    assert.ok(storagePayload.skillCount >= 1);
+    assert.ok(storagePayload.versionCount >= 1);
+    assert.ok(storagePayload.fileCount >= 1);
+    assert.ok(storagePayload.markdownCount >= 1);
+    assert.ok(storagePayload.totalBytes > 0);
+
     // Token 轮换立即吊销旧 Token
     const rotatedL1 = (await (await req(baseUrl, '/api/auth/token/rotate', { method: 'POST', cookie: l1Cookie })).json()) as { token: string };
     assert.notEqual(rotatedL1.token, l1Token);
