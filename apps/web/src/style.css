@@ -1130,10 +1130,10 @@ button.tag-choice:hover, button.tag-choice.selected { border-color: #a9c6f5 !imp
 .md-code-lang { border-bottom: 1px solid #1f2b3d; background: #172235; padding: 5px 12px; color: #94a3b8; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 10px; text-transform: uppercase; letter-spacing: .06em; }
 .md-code-block pre { max-height: 420px; margin: 0; border-radius: 0; padding: 14px 16px; background: transparent; color: #e2e8f0; font-size: 12px; line-height: 1.65; white-space: pre; overflow: auto; }
 .md-code-block pre code { background: transparent; padding: 0; color: inherit; font-size: inherit; }
-.md-table-wrap { margin: 14px 0; overflow-x: auto; border: 1px solid var(--border); border-radius: 9px; }
+.md-table-wrap { margin: 14px 0; overflow-x: auto; border: 1px solid #e5e5e7; border-radius: 12px; background: #ffffff; }
 .md-table-wrap table { width: 100%; border-collapse: collapse; font-size: 13px; }
-.md-table-wrap th { background: #f8fafc; font-weight: 650; color: var(--foreground); }
-.md-table-wrap th, .md-table-wrap td { border-bottom: 1px solid var(--border); padding: 9px 12px; text-align: left; }
+.md-table-wrap th { background: #fafafa; font-size: 12px; font-weight: 600; color: #6a6a6a; }
+.md-table-wrap th, .md-table-wrap td { border-bottom: 1px solid var(--border); padding: 10px 14px; text-align: left; vertical-align: top; }
 .md-table-wrap tr:last-child td { border-bottom: 0; }
 
 /* Apple-Minimalist Two-Column Skill Detail (strict 4px grid, zero nested cards, right-side info & history) */

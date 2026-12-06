@@ -70,6 +70,50 @@ function isTableSeparator(line: string): boolean {
   return cells.length > 0 && cells.every((cell) => /^:?-{3,}:?$/.test(cell));
 }
 
+function isCjkChar(char: string | undefined): boolean {
+  return Boolean(char && /[\u4e00-\u9fff\u3000-\u303f\uff00-\uffef]/.test(char));
+}
+
+function joinSoftLines(rawLines: string[]): string {
+  let result = '';
+  for (let idx = 0; idx < rawLines.length; idx += 1) {
+    const raw = rawLines[idx]!;
+    const trimmedStart = idx === 0 ? raw.trim() : raw.trimStart();
+    const clean = trimmedStart.replace(/\\$/, '').trimEnd();
+    const rendered = renderInline(clean);
+    if (idx === 0) {
+      result = rendered;
+      continue;
+    }
+    const prevRaw = rawLines[idx - 1]!;
+    const prevClean = prevRaw.replace(/\\$/, '').trimEnd();
+    if (/ {2,}$|\\$/.test(prevRaw)) {
+      result += `<br />${rendered}`;
+    } else if (isCjkChar(prevClean.slice(-1)) && isCjkChar(clean[0])) {
+      result += rendered;
+    } else {
+      result += ` ${rendered}`;
+    }
+  }
+  return result;
+}
+
+function isBlockStarter(lines: string[], index: number): boolean {
+  const trimmed = lines[index]!.trim();
+  if (!trimmed) return true;
+  if (
+    trimmed.startsWith('```')
+    || /^#{1,6}\s+/.test(trimmed)
+    || trimmed.startsWith('>')
+    || /^[-*+]\s+/.test(trimmed)
+    || /^\d+\.\s+/.test(trimmed)
+    || /^(?:-{3,}|\*{3,}|_{3,})$/.test(trimmed)
+  ) {
+    return true;
+  }
+  return trimmed.includes('|') && index + 1 < lines.length && isTableSeparator(lines[index + 1]!);
+}
+
 export function renderMarkdown(markdown: string): string {
   const lines = markdown.replace(/\r\n/g, '\n').split('\n');
   const html: string[] = [];
@@ -141,39 +185,33 @@ export function renderMarkdown(markdown: string): string {
       continue;
     }
 
-    // Unordered list
-    if (/^[-*+]\s+/.test(trimmed)) {
+    // Unordered / Ordered list (supports soft-wrapped continuation lines)
+    const isUl = /^[-*+]\s+/.test(trimmed);
+    const isOl = !isUl && /^\d+\.\s+/.test(trimmed);
+    if (isUl || isOl) {
+      const markerPattern = isUl ? /^[-*+]\s+/ : /^\d+\.\s+/;
       const items: string[] = [];
-      while (i < lines.length && /^[-*+]\s+/.test(lines[i]!.trim())) {
-        items.push(`<li>${renderInline(lines[i]!.trim().replace(/^[-*+]\s+/, ''))}</li>`);
+      while (i < lines.length && markerPattern.test(lines[i]!.trim())) {
+        const itemLines: string[] = [lines[i]!.trim().replace(markerPattern, '')];
         i += 1;
+        while (i < lines.length && !isBlockStarter(lines, i)) {
+          itemLines.push(lines[i]!);
+          i += 1;
+        }
+        items.push(`<li>${joinSoftLines(itemLines)}</li>`);
       }
-      html.push(`<ul>${items.join('')}</ul>`);
-      continue;
-    }
-
-    // Ordered list
-    if (/^\d+\.\s+/.test(trimmed)) {
-      const items: string[] = [];
-      while (i < lines.length && /^\d+\.\s+/.test(lines[i]!.trim())) {
-        items.push(`<li>${renderInline(lines[i]!.trim().replace(/^\d+\.\s+/, ''))}</li>`);
-        i += 1;
-      }
-      html.push(`<ol>${items.join('')}</ol>`);
+      html.push(isUl ? `<ul>${items.join('')}</ul>` : `<ol>${items.join('')}</ol>`);
       continue;
     }
 
     // Paragraph (consume until blank line or block starter)
-    const paraLines: string[] = [trimmed];
+    const paraLines: string[] = [line];
     i += 1;
-    while (i < lines.length) {
-      const next = lines[i]!.trim();
-      if (!next || next.startsWith('```') || next.startsWith('#') || next.startsWith('>') || /^[-*+]\s+/.test(next) || /^\d+\.\s+/.test(next) || /^(?:-{3,}|\*{3,}|_{3,})$/.test(next)) break;
-      if (next.includes('|') && i + 1 < lines.length && isTableSeparator(lines[i + 1]!)) break;
-      paraLines.push(next);
+    while (i < lines.length && !isBlockStarter(lines, i)) {
+      paraLines.push(lines[i]!);
       i += 1;
     }
-    html.push(`<p>${paraLines.map((p) => renderInline(p)).join('<br />')}</p>`);
+    html.push(`<p>${joinSoftLines(paraLines)}</p>`);
   }
 
   return html.join('\n');

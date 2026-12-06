@@ -11,6 +11,7 @@ import DemoRibbon from './components/ui/DemoRibbon.vue';
 
 void load();
 void refreshAuth().catch(() => undefined);
+const isDemoMode = import.meta.env.VITE_DEMO_MODE === 'true';
 const router = useRouter();
 const route = useRoute();
 const userMenu = ref<HTMLDetailsElement | null>(null);
@@ -59,7 +60,7 @@ onBeforeUnmount(() => document.removeEventListener('pointerdown', handleOutsideP
       </details>
     </nav>
   </header>
-  <DemoRibbon />
+  <DemoRibbon v-if="isDemoMode" />
   <main><RouterView /></main>
   <LoginDialog />
   <Toaster />
